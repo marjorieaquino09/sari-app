@@ -468,8 +468,17 @@ if (payCashBtn && payCreditBtn) {
 const completeSaleBtn = document.getElementById("completeSaleBtn");
 if (completeSaleBtn) {
   completeSaleBtn.addEventListener("click", async () => {
-    if (cart.length === 0) {
+    if (!currentUserId) return;
+
+    const validItems = cart.filter((item) => Number(item.quantity) > 0 && Number(item.price) >= 0);
+    if (validItems.length === 0) {
       alert("Walang laman ang cart!");
+      return;
+    }
+
+    const totalAmount = validItems.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+    if (totalAmount <= 0) {
+      alert("Hindi maaaring i-checkout ang ₱0.00 na order.");
       return;
     }
 
@@ -481,7 +490,7 @@ if (completeSaleBtn) {
       return;
     }
 
-    const overStock = cart.find((i) => !i.skipInventory && i.quantity > i.stock);
+    const overStock = validItems.find((i) => !i.skipInventory && i.quantity > i.stock);
     if (overStock) {
       alert(`Kulang ang stock ng ${overStock.name} (available: ${overStock.stock}).`);
       return;
@@ -491,17 +500,27 @@ if (completeSaleBtn) {
       completeSaleBtn.disabled = true;
       completeSaleBtn.innerText = "Processing...";
 
-      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
       const finalCustomer = paymentMethod === "Credit" ? customerName : "Walk-in Customer";
+      const sanitizedItems = validItems.map((i) => ({
+        id: i.id || "",
+        src: i.src || "",
+        name: i.name || "Item",
+        price: Number(i.price || 0),
+        quantity: Number(i.quantity || 1),
+        barcode: i.barcode || "",
+        image: i.image || "default.jpg"
+      }));
+
       const batch = writeBatch(db);
 
       const txnRef = doc(collection(db, "transactions"));
       batch.set(txnRef, {
         userId: currentUserId,
-        items: cart,
+        items: sanitizedItems,
         totalAmount: totalAmount,
         paymentMethod: paymentMethod,
         customerName: finalCustomer,
+        createdAtMs: Date.now(),
         createdAt: serverTimestamp()
       });
 
@@ -518,7 +537,7 @@ if (completeSaleBtn) {
         });
       }
 
-      for (const item of cart) {
+      for (const item of validItems) {
         if (item.skipInventory || !item.id) continue;
 
         if (item.src === "products") {
@@ -536,14 +555,14 @@ if (completeSaleBtn) {
       const orderRef = doc(collection(db, "orders"));
       batch.set(orderRef, {
         orderId: orderRef.id,
-        items: cart.map((i) => ({
+        items: sanitizedItems.map((i, idx) => ({
           barcode: i.barcode || i.id || "",
           id: i.barcode || i.id || "",
           name: i.name,
           price: i.price,
           quantity: i.quantity,
           subtotal: i.price * i.quantity,
-          ...(i.skipInventory ? { skipInventory: true } : {})
+          ...(validItems[idx].skipInventory ? { skipInventory: true } : {})
         })),
         totalAmount: totalAmount,
         paymentMethod: paymentMethod === "Credit" ? "Credit / Utang" : "Cash",
@@ -620,7 +639,6 @@ function findProductByCode(code) {
 async function handleScannedCode(rawCode) {
   const code = String(rawCode || "").trim();
   if (!code) return false;
-  console.log("SCANNED:", code);
 
   const product = findProductByCode(code);
   if (product) {

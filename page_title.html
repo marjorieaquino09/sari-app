@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SARI - Smart Tindahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ebf6ef;
+      --bg2: #e1f1e7;
+      --ink: #122b22;
+      --ink2: #2c4a3e;
+      --card: #ffffff;
+      --line: rgba(18,43,34,.08);
+      --accent: #8ce4b8;
+      --accent-d: #0d6e4e;
+      --dark: #122b22;
+      --on-dark: #ffffff;
+      --c1: #d3ddd5;
+      --c2: #cdebd9;
+      --c3: #dcf0c8;
+      --c4: #c8e6e1;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top,0px);
+      padding-bottom: env(safe-area-inset-bottom,0px);
+      color-scheme: light;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(84px + env(safe-area-inset-top,0px));
+      height: auto;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans',system-ui,sans-serif;
+      color: var(--ink);
+      background: linear-gradient(160deg,#e1f1e7 0%,#ebf6ef 48%,#f6fbf8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+
+    svg.i {
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .nav-wrap {
+      position: sticky;
+      top: env(safe-area-inset-top,0px);
+      z-index: 100;
+      padding: 12px 16px;
+      background: rgba(225,241,231,.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .nav-wrap.scrolled {
+      border-bottom-color: var(--line);
+      box-shadow: 0 6px 20px rgba(18,43,34,.08);
+    }
+
+    .navbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #122b22;
+      color: #8ce4b8;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(18,43,34,.16);
+    }
+
+    .logo-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: block;
+      text-decoration: none;
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--ink2);
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: .2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--bg2);
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: .93rem;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      transition: transform .15s,box-shadow .2s,background .2s;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--dark);
+      color: var(--on-dark);
+      box-shadow: 0 10px 24px rgba(18,43,34,.22);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #122b22;
+      box-shadow: 0 6px 18px rgba(140,228,184,.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg2);
+    }
+
+    .toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--bg2);
+      color: var(--ink);
+      font-size: 1.1rem;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .hero {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 20px 40px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.7);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--accent-d);
+      margin-bottom: 24px;
+    }
+
+    .pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #28c840;
+      box-shadow: 0 0 0 4px rgba(40,200,64,.2);
+    }
+
+    .hero h1 {
+      font-family: 'Fraunces',Georgia,serif;
+      font-size: clamp(2.6rem,7vw,4.8rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 span {
+      color: inherit;
+      font-style: normal;
+    }
+
+    .hero p {
+      max-width: 560px;
+      margin: 0 auto 32px;
+      font-size: clamp(1rem,1.6vw,1.15rem);
+      line-height: 1.65;
+      color: var(--ink2);
+      font-weight: 500;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      max-width: 900px;
+      margin: 44px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 14px;
+      box-shadow: 0 8px 22px rgba(18,43,34,.05);
+    }
+
+    .stat b {
+      display: block;
+      font-family: 'Fraunces',serif;
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      font-size: .82rem;
+      color: var(--ink2);
+      font-weight: 600;
+    }
+
+    .section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 20px 0;
+    }
+
+    .eyebrow {
+      text-align: center;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-d);
+      margin-bottom: 10px;
+    }
+
+    .section h2 {
+      text-align: center;
+      font-family: 'Fraunces',serif;
+      font-size: clamp(1.8rem,4vw,2.7rem);
+      font-weight: 800;
+      letter-spacing: -.8px;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .sub {
+      text-align: center;
+      max-width: 520px;
+      margin: 0 auto 38px;
+      color: var(--ink2);
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 16px;
+      max-width: 940px;
+      margin: 0 auto;
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(18,43,34,.06);
+      transition: transform .2s,box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(18,43,34,.12);
+    }
+
+    .card:target {
+      box-shadow: 0 0 0 3px var(--accent),0 18px 38px rgba(18,43,34,.12);
+    }
+
+    .card::after {
+      display: none;
+    }
+
+    .c1 {
+      background: var(--c1);
+    }
+
+    .c2 {
+      background: var(--c2);
+    }
+
+    .c3 {
+      background: var(--c3);
+    }
+
+    .c4 {
+      background: var(--c4);
+    }
+
+    .ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--dark);
+      color: var(--on-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -.3px;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: .84rem;
+      line-height: 1.5;
+      color: var(--ink2);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card li {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: .8rem;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+
+    .card li svg {
+      margin-top: 1px;
+      color: var(--accent-d);
+      background: rgba(255,255,255,.4);
+      border-radius: 50%;
+      padding: 3px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 20px;
+      counter-reset: s;
+    }
+
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .step::before {
+      counter-increment: s;
+      content: counter(s);
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #122b22;
+      font-weight: 800;
+      font-family: 'Fraunces',serif;
+    }
+
+    .step h4 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      font-size: .88rem;
+      line-height: 1.55;
+      color: var(--ink2);
+      font-weight: 500;
+    }
+
+    .banner {
+      max-width: 1120px;
+      margin: 72px auto 0;
+      padding: 0 20px;
+    }
+
+    .banner-in {
+      background: #122b22;
+      color: #fff;
+      border-radius: 24px;
+      padding: 48px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(18,43,34,.2);
+    }
+
+    .banner-in h2 {
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .banner-in p {
+      max-width: 480px;
+      margin: 0 auto 26px;
+      color: rgba(255,255,255,.82);
+      line-height: 1.6;
+    }
+
+    .footer {
+      max-width: 1120px;
+      margin: 64px auto 0;
+      padding: 26px 20px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+      font-size: .85rem;
+      color: var(--ink2);
+    }
+
+    @media (max-width: 900px) {
+      .grid,.steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .toggle {
+        display: flex;
+      }
+
+      .nav-actions .btn-ghost {
+        display: none;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: var(--card);
+        flex-direction: column;
+        padding: 10px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        box-shadow: 0 18px 36px rgba(18,43,34,.16);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .hero {
+        padding-top: 44px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="store" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></symbol>
+    <symbol id="cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.96-1.58l1.7-7.42H5.12"/></symbol>
+    <symbol id="box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+  </svg>
+  <div class="nav-wrap">
+    <header class="navbar">
+      <a href="#top" class="brand"><span class="logo"><svg class="i"><use href="#store"/></svg><img src="assets/sari-logo.jpg" alt="SARI Logo" class="logo-img" onerror="this.remove()"></span>SARI</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#inventory">Inventory</a></li>
+        <li><a href="#pos">POS</a></li>
+        <li><a href="#analytics">Analytics</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-ghost">Login</a>
+        <a href="login.html" class="btn btn-accent">Get Started</a>
+        <button type="button" class="toggle" id="navBtn" aria-label="Toggle menu"><svg class="i"><use href="#menu"/></svg></button>
+      </div>
+    </header>
+  </div>
+  <main id="top">
+    <section class="hero">
+      <h1>Manage Your Store<br><span>Grow Your Future</span></h1>
+      <p>Track your inventory, record sales, and monitor customer credit, all in one simple app.</p>
+      <div class="cta-row">
+        <a href="login.html" class="btn btn-primary">Get Started <svg class="i"><use href="#arrow"/></svg></a>
+        <a href="#features" class="btn btn-ghost">View Features</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>Realtime</b><span>Stock always updated</span></div>
+        <div class="stat"><b>Cash or Credit</b><span>Both accepted at checkout</span></div>
+        <div class="stat"><b>Web and Mobile</b><span>Use it anywhere</span></div>
+      </div>
+    </section>
+    <section class="section" id="features">
+      <div class="eyebrow">Features</div>
+      <h2>Everything You Need to Run Your Store</h2>
+      <p class="sub">From quick checkout to managing customer credit.</p>
+      <div class="grid">
+        <article class="card c1" id="pos">
+          <div class="ico"><svg class="i"><use href="#cart"/></svg></div>
+          <h3>POS Checkout</h3>
+          <p>Quick and easy checkout process for both cash and credit sales.</p>
+          <ul>
+            <li><svg class="i"><use href="#check"/></svg>Simple and fast checkout process</li>
+            <li><svg class="i"><use href="#check"/></svg>Support for both cash and credit payments</li>
+            <li><svg class="i"><use href="#check"/></svg>Cash or credit payments</li>
+            <li><svg class="i"><use href="#check"/></svg>Barcode scanning and transaction history</li>
+          </ul>
+        </article>
+        <article class="card c2" id="inventory">
+          <div class="ico"><svg class="i"><use href="#box"/></svg></div>
+          <h3>Realtime Inventory</h3>
+          <p>Keep track of your inventory in real-time and never run out of stock.</p>
+          <ul>
+            <li><svg class="i"><use href="#check"/></svg>Low stock alerts before you run out</li>
+            <li><svg class="i"><use href="#check"/></svg>Categories: Beverage, Biscuits, Household, at iba pa</li>
+            <li><svg class="i"><use href="#check"/></svg>Add, edit, at delete ng items na may presyo at stock</li>
+            <li><svg class="i"><use href="#check"/></svg>Awtomatikong bumababa ang stock sa bawat benta</li>
+          </ul>
+        </article>
+        <article class="card c3" id="analytics">
+          <div class="ico"><svg class="i"><use href="#chart"/></svg></div>
+          <h3>Sales Analytics</h3>
+          <p>See how much you're earning each day, week, or month.</p>
+          <ul>
+            <li><svg class="i"><use href="#check"/></svg>Daily, weekly, at monthly sales</li>
+            <li><svg class="i"><use href="#check"/></svg>Best-selling products</li>
+            <li><svg class="i"><use href="#check"/></svg>Estimated profit (benta minus puhunan)</li>
+            <li><svg class="i"><use href="#check"/></svg>Payment mix: cash vs utang</li>
+          </ul>
+        </article>
+        <article class="card c4" id="credit">
+          <div class="ico"><svg class="i"><use href="#book"/></svg></div>
+          <h3>Credit Ledger</h3>
+          <p>Madaling bantayan at singilin ang utang ng mga suking customer.</p>
+          <ul>
+            <li><svg class="i"><use href="#check"/></svg>List of credit transactions per customer</li>
+            <li><svg class="i"><use href="#check"/></svg>Overdue alerts for late payments</li>
+            <li><svg class="i"><use href="#check"/></svg>Mark as paid with a single click</li>
+            <li><svg class="i"><use href="#check"/></svg>Quickly identify customers with the largest outstanding balances</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="how">
+      <div class="eyebrow">How to Use</div>
+      <h2>Just Three Simple Steps</h2>
+      <p class="sub">Get started with SARI Smart Tindahan and take control of your inventory and sales.</p>
+      <div class="steps">
+        <div class="step"><h4>Add Your Products</h4><p>Add items, set prices, and manage stock in your inventory.</p></div>
+        <div class="step"><h4>Sell Items</h4><p>Use the POS checkout system for cash or credit sales.</p></div>
+        <div class="step"><h4>Track Your Sales</h4><p>Monitor your analytics and follow up on customer debts.</p></div>
+      </div>
+    </section>
+    <section class="banner">
+      <div class="banner-in">
+        <h2>Are you ready to grow your business?</h2>
+        <p>Get started with SARI Smart Tindahan and take control of your inventory and sales.</p>
+        <a href="login.html" class="btn btn-accent">Get Started <svg class="i"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>&copy; 2026 SARI Smart Tindahan. All rights reserved.</span>
+    <span>Designed for  ALL Entrepreneurs</span>
+  </footer>
+  <script>
+    const navWrap = document.querySelector('.nav-wrap');
+    const navBtn = document.getElementById('navBtn');
+
+    window.addEventListener('scroll', () => {
+      navWrap.classList.toggle('scrolled', window.scrollY > 8);
+    });
+    const navLinks = document.getElementById('navLinks');
+
+    if (navBtn && navLinks) {
+      navBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
+      });
+
+      navLinks.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,221 +1,382 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SARI - Transactions</title>
-  <link rel="stylesheet" href="css/dashboard.css?v=12.0">
-  <link rel="stylesheet" href="css/inventory.css?v=12.0">
-  <link rel="stylesheet" href="css/extra.css?v=12.0">
+
+  <link rel="stylesheet" href="css/dashboard.css?v=27.0">
+  <link rel="stylesheet" href="css/inventory.css?v=27.0">
+  <link rel="stylesheet" href="css/extra.css?v=27.0">
+  <link rel="stylesheet" href="css/style.css?v=27.0">
+  <link rel="stylesheet" href="css/transactions.css?v=27.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=12.0">
-
-  <style>
-    /* ALL-PAGE UNIFORM SIDEBAR ACTIVE SELECTOR */
-.sidebar-nav li.active,
-.sidebar-nav li.active a,
-.sidebar-nav .sidebar-link.active,
-.sidebar-link.active,
-a.sidebar-link[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border-radius: 12px !important;
-}
-
-/* ACTIVE ICON STYLING */
-.sidebar-nav li.active .sidebar-icon,
-.sidebar-link.active .sidebar-icon {
-    background-color: #9dc88d !important;
-    color: #4d774e !important;
-}
-  </style>
 </head>
+
 <body class="app-page">
 
-  <div class="app-shell">
+<div class="app-shell">
 
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-top">
-        <a href="homepage.html" class="sidebar-logo">
-          <img src="assets/sari-logo.jpg" alt="Sari Logo" class="sidebar-logo-img">
-          <span>Sari</span>
-        </a>
-      </div>
+  <aside class="sidebar" id="sidebar">
 
-      <nav class="sidebar-nav">
-        <a href="homepage.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-house"></i></span>
-          <span class="sidebar-label">Home</span>
-        </a>
+    <div class="sidebar-top">
+      <a href="homepage.html" class="sidebar-logo">
+        <img src="assets/sari-logo.jpg" alt="Sari Logo" class="sidebar-logo-img">
+        <span>Sari</span>
+      </a>
+    </div>
 
-        <a href="inventory.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-box"></i></span>
-          <span class="sidebar-label">Inventory</span>
-        </a>
+    <nav class="sidebar-nav">
 
-        <a href="checkout.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-cash-register"></i></span>
-          <span class="sidebar-label">Checkout</span>
-        </a>
+      <a href="dashboard.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
+        <span class="sidebar-label">Dashboard</span>
+      </a>
 
-        <a href="dashboard.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
-          <span class="sidebar-label">Dashboard</span>
-        </a>
+      <a href="homepage.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-house"></i></span>
+        <span class="sidebar-label">Home</span>
+      </a>
 
-        <a href="credit-ledger.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-money-check-dollar"></i></span>
-          <span class="sidebar-label">Credit Ledger</span>
-        </a>
+      <a href="inventory.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-box"></i></span>
+        <span class="sidebar-label">Inventory</span>
+      </a>
 
-        <a href="transactions.html" class="sidebar-link" aria-current="page">
-          <span class="sidebar-icon"><i class="fa-solid fa-receipt"></i></span>
-          <span class="sidebar-label">Transactions</span>
-        </a>
+      <a href="checkout.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-cash-register"></i></span>
+        <span class="sidebar-label">Checkout</span>
+      </a>
 
-        <a href="profile.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-user"></i></span>
-          <span class="sidebar-label">Profile &amp; Settings</span>
-        </a>
-      </nav>
+      <a href="credit-ledger.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-money-check-dollar"></i></span>
+        <span class="sidebar-label">Credit Ledger</span>
+      </a>
 
-      <div class="sidebar-spacer"></div>
+      <a href="transactions.html" class="sidebar-link active" aria-current="page">
+        <span class="sidebar-icon"><i class="fa-solid fa-receipt"></i></span>
+        <span class="sidebar-label">Transactions</span>
+      </a>
 
-      <button id="logoutBtn" class="sidebar-logout" style="background:none; border:none; cursor:pointer; width:100%; text-align:left; color:inherit;">
-        <span class="sidebar-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-        <span class="sidebar-label">Log Out</span>
-      </button>
-    </aside>
+      <a href="profile.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-user"></i></span>
+        <span class="sidebar-label">Profile &amp; Settings</span>
+      </a>
 
-    <main class="main-content">
+    </nav>
 
-      <div class="topbar-row">
-        <div class="topbar">
-          <div class="topbar-left">
-            <button class="topbar-export-btn" type="button" id="exportBtn">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Export
-            </button>
-          </div>
+    <div class="sidebar-spacer"></div>
 
-          <div style="display:flex; align-items:center; gap:15px;">
-            <a href="notifications.html" id="notificationBtn" style="position:relative; background:rgba(255,255,255,0.1); color:#fff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; text-decoration:none;" title="Notifications">
-              <i class="fa-solid fa-bell" style="font-size:1rem;"></i>
-              <span id="notifBadge" style="display:none; position:absolute; top:-2px; right:-2px; background:#ef4444; color:#fff; font-size:10px; font-weight:800; padding:2px 5px; border-radius:10px; border:2px solid #111d17; min-width:18px; text-align:center;">0</span>
-            </a>
+    <button id="logoutBtn" class="sidebar-logout logout-btn-reset" type="button">
+      <span class="sidebar-icon">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+      </span>
+      <span class="sidebar-label">Log Out</span>
+    </button>
 
-            <a class="topbar-store" id="profileBtn" href="profile.html" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px;">
-              <span class="topbar-avatar" id="avatarContainer"></span>
-              <span id="topbarStoreName">Loading...</span>
-            </a>
-          </div>
-        </div>
-      </div>
+  </aside>
 
-      <section class="txn-summary-row" style="display:flex; gap:15px; margin-bottom:25px; flex-wrap:wrap;">
-        <div class="txn-summary-card" style="flex:1; min-width:150px; background:#fff; padding:16px; border-radius:16px; display:flex; align-items:center; gap:14px;">
-          <span class="txn-summary-icon purple" style="width:40px; height:40px; background:#f3e8ff; color:#7e22ce; border-radius:50%; display:flex; align-items:center; justify-content:center;">
-            <i class="fa-solid fa-wallet"></i>
-          </span>
-          <div class="inventory-stat-text">
-            <div class="label" style="font-size:11px; color:#64748b; font-weight:700;">Credit Sales</div>
-            <div class="value" id="statCreditSales" style="font-size:1.2rem; color:#0f172a; font-weight:800;">₱0.00</div>
-          </div>
-        </div>
+  <main class="main-content">
 
-        <div class="txn-summary-card" style="flex:1; min-width:150px; background:#fff; padding:16px; border-radius:16px; display:flex; align-items:center; gap:14px;">
-          <span class="txn-summary-icon orange" style="width:40px; height:40px; background:#ffedd5; color:#c2410c; border-radius:50%; display:flex; align-items:center; justify-content:center;">
-            <i class="fa-solid fa-sack-dollar"></i>
-          </span>
-          <div class="inventory-stat-text">
-            <div class="label" style="font-size:11px; color:#64748b; font-weight:700;">Cash Sales</div>
-            <div class="value" id="statCashSales" style="font-size:1.2rem; color:#0f172a; font-weight:800;">₱0.00</div>
-          </div>
-        </div>
+    <div class="topbar-row">
+      <div class="topbar">
 
-        <div class="txn-summary-card" style="background:#fff; padding:16px; border-radius:16px; display:flex; align-items:center;">
-          <button class="txn-range-btn" type="button" style="background:#f1f5f9; border:none; padding:8px 16px; border-radius:12px; font-weight:600; cursor:pointer;">
-            Today <i class="fa-solid fa-chevron-down"></i>
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuToggle" class="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 class="topbar-title">Transactions</h1>
+
+          <button class="topbar-export-btn" type="button" id="exportBtn">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+            Export
           </button>
         </div>
 
-        <div class="txn-summary-card" style="flex:1; min-width:150px; background:#fff; padding:16px; border-radius:16px; display:flex; align-items:center; gap:14px;">
-          <span class="txn-summary-icon green" style="width:40px; height:40px; background:#dcfce7; color:#15803d; border-radius:50%; display:flex; align-items:center; justify-content:center;">
-            <i class="fa-solid fa-receipt"></i>
-          </span>
-          <div class="inventory-stat-text">
-            <div class="label" style="font-size:11px; color:#64748b; font-weight:700;">Transactions</div>
-            <div class="value" id="statTotalTransactions" style="font-size:1.2rem; color:#0f172a; font-weight:800;">0</div>
-          </div>
+        <div class="topbar-right">
+
+          <button type="button" id="notificationBtn" class="topbar-notif-btn" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
+            <i class="fa-solid fa-bell"></i>
+            <span id="notifBadge" style="display:none;">0</span>
+          </button>
+
+          <a class="topbar-store topbar-profile-link" id="profileBtn" href="profile.html">
+            <span class="topbar-avatar" id="avatarContainer"></span>
+            <span id="topbarStoreName">Loading...</span>
+            <i class="fa-solid fa-chevron-down topbar-chevron"></i>
+          </a>
+
         </div>
-      </section>
-
-      <section class="inventory-table-panel" style="background:#fff; border-radius:20px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.1); overflow-x:auto;">
-        <table class="inventory-table" style="width:100%; border-collapse:collapse;">
-          <thead>
-            <tr style="text-align:left; border-bottom:1px solid #e2e8f0; color:#64748b; font-size:0.85rem;">
-              <th style="padding-bottom:12px;">Receipt</th>
-              <th style="padding-bottom:12px;">Customer / Items</th>
-              <th style="padding-bottom:12px;">Amount</th>
-              <th style="padding-bottom:12px;">Payment</th>
-              <th class="actions-col" style="padding-bottom:12px; text-align:right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="transactionTableBody">
-            <tr>
-              <td colspan="5" style="text-align:center; color:#7c8b82; padding:30px;">Naglo-load ng transactions...</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-    </main>
-  </div>
-
-  <div id="receiptModal" style="display:none; position:fixed; inset:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; justify-content:center; align-items:center;">
-    <div style="background:#fff; padding:28px; border-radius:12px; width:320px; max-width:calc(100% - 32px); color:#333; box-shadow:0 4px 15px rgba(0,0,0,0.2); font-family:monospace;">
-      <div style="text-align:center; border-bottom:2px dashed #ccc; padding-bottom:12px; margin-bottom:12px;">
-        <h3 id="modalStoreName" style="margin:0; font-size:18px; font-weight:bold;">Store Name</h3>
-        <p style="margin:4px 0 0; font-size:12px; color:#666;">Official Receipt</p>
-      </div>
-
-      <div style="font-size:13px; display:flex; flex-direction:column; gap:6px;">
-        <div style="display:flex; justify-content:space-between; gap:10px;">
-          <span>Receipt ID:</span>
-          <strong id="modalReceiptId">#T-0000</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:10px;">
-          <span>Customer:</span>
-          <strong id="modalCustomer">Walk-in Customer</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:10px;">
-          <span>Payment:</span>
-          <strong id="modalPayment">Cash</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; gap:10px;">
-          <span>Date:</span>
-          <strong id="modalDate">Oct 11, 2026</strong>
-        </div>
-      </div>
-
-      <div style="border-top:2px dashed #ccc; margin:14px 0; padding-top:10px; display:flex; justify-content:space-between; gap:10px; font-size:15px;">
-        <strong>Total Amount:</strong>
-        <strong id="modalAmount" style="color:#164a41;">₱0.00</strong>
-      </div>
-
-      <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" id="printReceiptBtn" style="flex:1; padding:8px; border:none; background:#164a41; color:#fff; border-radius:6px; cursor:pointer; font-family:sans-serif; font-size:13px;">
-          <i class="fa-solid fa-print"></i> Print
-        </button>
-        <button type="button" id="closeReceiptBtn" style="flex:1; padding:8px; border:none; background:#ccc; border-radius:6px; cursor:pointer; font-family:sans-serif; font-size:13px;">
-          Close
-        </button>
       </div>
     </div>
-  </div>
 
-  <script src="js/script.js?v=11.0" type="module"></script>
-  <script type="module" src="js/transactions.js?v=11.0"></script>
+    <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications and stock status">
+      <div class="notif-panel-header">
+        <div class="notif-header-icon">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+        <div>
+          <h2>Stock Status &amp; Alerts</h2>
+          <p>Inventory, transactions, and credit notifications.</p>
+        </div>
+        <button type="button" id="closeNotifPanel" class="notif-panel-close" aria-label="Close notifications">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="notificationSummary" class="notif-summary"></div>
+
+      <div class="notif-panel-body">
+        <div id="notificationsContainer">
+          <div class="notif-loading">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:#9DC88D; margin-bottom:10px;"></i>
+            <br>
+            Connecting to SARI database...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="txn-summary-row">
+
+      <div class="txn-summary-card">
+        <span class="txn-stat-icon purple">
+          <i class="fa-solid fa-wallet"></i>
+        </span>
+        <div>
+          <div class="txn-stat-label">Credit Sales</div>
+          <div class="txn-stat-value" id="statCreditSales">₱0.00</div>
+        </div>
+      </div>
+
+      <div class="txn-summary-card">
+        <span class="txn-stat-icon orange">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </span>
+        <div>
+          <div class="txn-stat-label">Cash Sales</div>
+          <div class="txn-stat-value" id="statCashSales">₱0.00</div>
+        </div>
+      </div>
+
+      <div class="txn-summary-card txn-filter-card">
+        <button class="txn-range-btn" type="button">
+          Today <i class="fa-solid fa-chevron-down"></i>
+        </button>
+      </div>
+
+      <div class="txn-summary-card">
+        <span class="txn-stat-icon green">
+          <i class="fa-solid fa-receipt"></i>
+        </span>
+        <div>
+          <div class="txn-stat-label">Transactions</div>
+          <div class="txn-stat-value" id="statTotalTransactions">0</div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="inventory-table-panel txn-table-panel">
+
+      <table class="inventory-table txn-table">
+
+        <thead>
+          <tr>
+            <th>Receipt</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="transactionTableBody">
+          <tr>
+            <td colspan="5" class="ledger-table-loading">
+              Loading transactions...
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </section>
+
+  </main>
+</div>
+
+<div class="export-modal" id="exportModal">
+
+  <div class="export-modal-content">
+
+    <div class="export-modal-header">
+      <h2><i class="fa-solid fa-file-export"></i> Export Transactions</h2>
+
+      <button class="export-close" id="closeExportModal" type="button">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <p class="export-description">
+      Choose your preferred file format for downloading your transaction records.
+    </p>
+
+    <div class="export-options">
+
+      <button class="export-option" type="button" id="exportWord">
+
+        <span class="export-option-icon export-word-icon">
+          <i class="fa-solid fa-file-word"></i>
+        </span>
+
+        <span class="export-option-text">
+          <strong>Word Document</strong>
+          <small>Export as Microsoft Word (.doc)</small>
+        </span>
+
+        <i class="fa-solid fa-chevron-right export-option-arrow"></i>
+
+      </button>
+
+      <button class="export-option" type="button" id="exportPDF">
+
+        <span class="export-option-icon export-pdf-icon">
+          <i class="fa-solid fa-file-pdf"></i>
+        </span>
+
+        <span class="export-option-text">
+          <strong>PDF Document</strong>
+          <small>Export as PDF (.pdf)</small>
+        </span>
+
+        <i class="fa-solid fa-chevron-right export-option-arrow"></i>
+
+      </button>
+
+      <button class="export-option" type="button" id="exportExcel">
+
+        <span class="export-option-icon export-excel-icon">
+          <i class="fa-solid fa-file-excel"></i>
+        </span>
+
+        <span class="export-option-text">
+          <strong>Excel Spreadsheet</strong>
+          <small>Export as Excel Workbook (.xlsx)</small>
+        </span>
+
+        <i class="fa-solid fa-chevron-right export-option-arrow"></i>
+
+      </button>
+
+    </div>
+
+    <button type="button" class="export-cancel" id="cancelExport">
+      Cancel
+    </button>
+
+  </div>
+</div>
+
+<div id="receiptModal" class="receipt-modal-overlay">
+
+  <div class="receipt-paper">
+
+    <div class="receipt-header">
+      <h3 id="modalStoreName">Store Name</h3>
+      <p>Official Receipt</p>
+    </div>
+
+    <div class="receipt-meta-list">
+
+      <div class="receipt-meta-row">
+        <span>Receipt ID:</span>
+        <strong id="modalReceiptId">#T-0000</strong>
+      </div>
+
+      <div class="receipt-meta-row">
+        <span>Customer:</span>
+        <strong id="modalCustomer">Walk-in Customer</strong>
+      </div>
+
+      <div class="receipt-meta-row">
+        <span>Payment:</span>
+        <strong id="modalPayment">Cash</strong>
+      </div>
+
+      <div class="receipt-meta-row">
+        <span>Date:</span>
+        <strong id="modalDate">Date</strong>
+      </div>
+
+    </div>
+
+    <div class="receipt-items-title">
+      ITEMS PURCHASED
+    </div>
+
+    <div id="modalItems"></div>
+
+    <div class="receipt-total-row">
+      <strong>Total Amount:</strong>
+      <strong id="modalAmount" class="receipt-total-amount">₱0.00</strong>
+    </div>
+
+    <div class="receipt-actions">
+
+      <button type="button" id="printReceiptBtn" class="receipt-btn-print">
+        <i class="fa-solid fa-print"></i> Print
+      </button>
+
+      <button type="button" id="closeReceiptBtn" class="receipt-btn-close">
+        Close
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<script src="js/script.js?v=27.0" type="module"></script>
+<script type="module" src="js/transactions.js?v=27.0"></script>
+<script type="module" src="js/notification.js?v=27.0"></script>
+
+<script>
+  const notifBtn = document.getElementById('notificationBtn');
+  const notifPanel = document.getElementById('notifPanel');
+  const notifCloseBtn = document.getElementById('closeNotifPanel');
+
+  function setNotifPanel(open) {
+    notifPanel.classList.toggle('open', open);
+    notifBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  if (notifBtn && notifPanel) {
+    notifBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setNotifPanel(!notifPanel.classList.contains('open'));
+    });
+
+    if (notifCloseBtn) {
+      notifCloseBtn.addEventListener('click', () => setNotifPanel(false));
+    }
+
+    document.addEventListener('click', (e) => {
+      if (notifPanel.classList.contains('open') && !notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
+        setNotifPanel(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setNotifPanel(false);
+    });
+  }
+</script>
+
 </body>
 </html>

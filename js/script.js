@@ -79,6 +79,69 @@ function initializeSidebar() {
   });
 }
 
+function initializeMobileDropdown() {
+  const sidebar = document.getElementById("sidebar");
+  if (!sidebar) return;
+
+  let menuBtn = document.getElementById("mobileMenuToggle");
+
+  if (!menuBtn) {
+    menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.id = "mobileMenuToggle";
+    menuBtn.className = "mobile-menu-btn";
+    menuBtn.setAttribute("aria-label", "Toggle Menu");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+
+    const topbarLeft = document.querySelector(".topbar-left");
+    const topbar = document.querySelector(".topbar");
+    const pfCover = document.querySelector(".pf-cover");
+
+    if (topbarLeft) {
+      topbarLeft.prepend(menuBtn);
+    } else if (topbar) {
+      topbar.prepend(menuBtn);
+    } else if (pfCover) {
+      pfCover.prepend(menuBtn);
+    }
+  }
+
+  if (menuBtn.dataset.bound === "true") return;
+  menuBtn.dataset.bound = "true";
+
+  const closeSidebar = () => {
+    sidebar.classList.remove("mobile-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    const icon = menuBtn.querySelector("i");
+    if (icon) icon.className = "fa-solid fa-bars";
+  };
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = sidebar.classList.toggle("mobile-open");
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
+    const icon = menuBtn.querySelector("i");
+    if (icon) {
+      icon.className = isOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (
+      sidebar.classList.contains("mobile-open") &&
+      !sidebar.contains(e.target) &&
+      !menuBtn.contains(e.target)
+    ) {
+      closeSidebar();
+    }
+  });
+
+  sidebar.querySelectorAll(".sidebar-link").forEach((link) => {
+    link.addEventListener("click", closeSidebar);
+  });
+}
+
 function getStatusBadgeHtml(stock) {
   const stockNum = Number(stock) || 0;
   if (stockNum === 0) {
@@ -91,42 +154,8 @@ function getStatusBadgeHtml(stock) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  applyTheme();
   initializeSidebar();
-
-  onAuthStateChanged(auth, (user) => {
-    const path = window.location.pathname.toLowerCase();
-
-    const isAuthPage =
-      /\/(login|signup|index)(\.html)?\/?$/.test(path) ||
-      path === "/";
-
-    if (user && !isAuthPage) {
-      listenForNotificationBadge(user.uid);
-      loadTopbarAvatar(user.uid);
-    }
-
-    if (!user) {
-      applyTheme("default");
-    }
-  });
-
-  document.querySelectorAll(".toggle-eye").forEach((eyeIcon) => {
-    eyeIcon.addEventListener("click", () => {
-      const wrapper = eyeIcon.closest(".password-wrapper");
-      if (!wrapper) return;
-
-      const input = wrapper.querySelector("input");
-      if (!input) return;
-
-      const isPassword = input.type === "password";
-
-      input.type = isPassword ? "text" : "password";
-
-      eyeIcon.classList.toggle("fa-eye-slash", !isPassword);
-      eyeIcon.classList.toggle("fa-eye", isPassword);
-    });
-  });
+  initializeMobileDropdown();
 
   const logoutBtn = document.getElementById("logoutBtn");
 
@@ -144,7 +173,6 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "login.html";
       } catch (error) {
         console.error("Logout error:", error);
-
         showToast("Unable to log out. Please try again.", "error");
       }
     });
@@ -162,9 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  const posPaymentBtns = document.querySelectorAll(
-    ".pos-payment-btn"
-  );
+  const posPaymentBtns = document.querySelectorAll(".pos-payment-btn");
 
   posPaymentBtns.forEach((button) => {
     button.addEventListener("click", () => {
@@ -184,13 +210,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     buttons[0].addEventListener("click", () => {
       const current = parseInt(qtyLabel.textContent, 10) || 1;
-
       qtyLabel.textContent = Math.max(1, current - 1);
     });
 
     buttons[1].addEventListener("click", () => {
       const current = parseInt(qtyLabel.textContent, 10) || 1;
-
       qtyLabel.textContent = current + 1;
     });
   });
@@ -214,6 +238,13 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       }
     });
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loadTopbarAvatar(user.uid);
+    listenForNotificationBadge(user.uid);
   }
 });
 
@@ -252,7 +283,6 @@ async function loadTopbarAvatar(userId) {
 
     if (storeNameEl) {
       storeNameEl.innerText = nameToDisplay;
-
       localStorage.setItem("customStoreName", nameToDisplay);
     }
 

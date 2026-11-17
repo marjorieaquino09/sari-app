@@ -31,6 +31,7 @@ let selectedCategory = "";
 let editingProductId = null;
 
 const PRODUCTS_PER_PAGE = 20;
+const LOW_STOCK_THRESHOLD = 10;
 let currentPage = 1;
 let inventoryUnsubscribe = null;
 
@@ -283,9 +284,9 @@ function updateSummaryCards() {
     const stock = Number(product.stock || 0);
     const price = Number(product.price || 0);
 
-    if (stock === 0) {
+    if (stock <= 0) {
       outOfStockCount++;
-    } else if (stock <= 5) {
+    } else if (stock <= LOW_STOCK_THRESHOLD) {
       lowStockCount++;
     }
 
@@ -313,13 +314,34 @@ function updateSummaryCards() {
 function getStatusBadge(stock) {
   const stockNum = Number(stock) || 0;
 
-  if (stockNum === 0) {
+  if (stockNum <= 0) {
     return `<span class="status-badge out-of-stock">Out of Stock</span>`;
-  } else if (stockNum <= 5) {
+  } else if (stockNum <= LOW_STOCK_THRESHOLD) {
     return `<span class="status-badge low-stock">Low Stock</span>`;
   }
 
   return `<span class="status-badge in-stock">In Stock</span>`;
+}
+
+function matchesSearch(product, rawTerm) {
+  const term = String(rawTerm || "").trim().toLowerCase();
+
+  if (!term) return true;
+
+  const name = String(product.name || "").toLowerCase();
+  const barcode = String(product.barcode || "")
+    .toLowerCase()
+    .replace(/\s+/g, "");
+
+  const compactTerm = term.replace(/\s+/g, "");
+
+  if (barcode && barcode !== "n/a" && barcode.includes(compactTerm)) {
+    return true;
+  }
+
+  return term
+    .split(/\s+/)
+    .every((word) => name.includes(word));
 }
 
 function renderInventoryTable() {
@@ -328,22 +350,12 @@ function renderInventoryTable() {
 
   if (!tableBody) return;
 
-  const term = searchQuery.toLowerCase();
-
   const filtered = allProducts.filter((product) => {
-    const name = String(product.name || "").toLowerCase();
-    const barcode = String(product.barcode || "");
-
-    const matchSearch =
-      !term ||
-      name.includes(term) ||
-      barcode.toLowerCase().includes(term);
-
     const matchCategory =
       !selectedCategory ||
       product.category === selectedCategory;
 
-    return matchSearch && matchCategory;
+    return matchesSearch(product, searchQuery) && matchCategory;
   });
 
   const totalProducts = filtered.length;
@@ -714,7 +726,7 @@ async function saveOrUpdateToFirestore(
           `Naubos na ang stock ng ${name} (0 pcs)!`,
           "danger"
         );
-      } else if (stock <= 5) {
+      } else if (stock <= LOW_STOCK_THRESHOLD) {
         await createNotification(
           "Low Stock Alert",
           `Kakaunti na lang ang stock ng ${name} (${stock} pcs remaining).`,
@@ -751,7 +763,7 @@ async function saveOrUpdateToFirestore(
           `Idinagdag ang ${name} ngunit walang stock (0 pcs)!`,
           "danger"
         );
-      } else if (stock <= 5) {
+      } else if (stock <= LOW_STOCK_THRESHOLD) {
         await createNotification(
           "Low Stock Alert",
           `Idinagdag ang ${name} sa inventory (${stock} pcs - Low Stock).`,

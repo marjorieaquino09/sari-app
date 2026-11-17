@@ -3,312 +3,598 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SARI - Authentication</title>
-  
-  <link rel="stylesheet" href="css/style.css?v=21.0">
-  <link rel="stylesheet" href="css/login.css?v=22.0">
+  <title>SARI - Smart Tindahan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: #122b22;
+      background: linear-gradient(160deg, #e1f1e7 0%, #ebf6ef 48%, #f6fbf8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #122b22;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(18, 43, 34, 0.16);
+    }
+
+    .brand-name {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #122b22;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1e3b30;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #0d6e4e;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-login-link {
+      text-decoration: none;
+      color: #122b22;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-login-link:hover {
+      background: rgba(18, 43, 34, 0.06);
+    }
+
+    .btn-get-started-nav {
+      text-decoration: none;
+      background: #8ce4b8;
+      color: #122b22;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 11px 22px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(140, 228, 184, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-get-started-nav:hover {
+      background: #77dba9;
+      transform: translateY(-1px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: rgba(18, 43, 34, 0.08);
+      border: none;
+      color: #122b22;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 52px 24px 56px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2.55rem, 6vw, 4.4rem);
+      font-weight: 800;
+      line-height: 1.08;
+      color: #122b22;
+      letter-spacing: -1.2px;
+      margin-bottom: 22px;
+    }
+
+    .hero-subtitle {
+      max-width: 540px;
+      margin: 0 auto 32px;
+      font-size: clamp(0.98rem, 1.5vw, 1.12rem);
+      line-height: 1.6;
+      color: #2c4a3e;
+      font-weight: 500;
+    }
+
+    .btn-hero-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #122b22;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 14px 30px;
+      border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(18, 43, 34, 0.22);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-hero-cta:hover {
+      background: #1b3f32;
+      transform: translateY(-2px);
+    }
+
+    .features-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 24px 64px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .feature-card {
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 10px 28px rgba(18, 43, 34, 0.06);
+      border: 1px solid rgba(18, 43, 34, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(18, 43, 34, 0.11);
+    }
+
+    .card-sage { background: #d3ddd5; }
+    .card-mint { background: #cdebd9; }
+    .card-lime { background: #dcf0c8; }
+
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .feature-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: #122b22;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .feature-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #122b22;
+      letter-spacing: -0.2px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      line-height: 1.58;
+      color: #264237;
+      font-weight: 500;
+    }
+
+    .preview-section {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .browser-mockup {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(18, 43, 34, 0.16);
+      border: 1px solid rgba(18, 43, 34, 0.1);
+    }
+
+    .browser-bar {
+      background: #f4f7f5;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2ebe6;
+    }
+
+    .browser-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green { background: #28c840; }
+
+    .browser-url {
+      background: #ffffff;
+      border: 1px solid #dce6e0;
+      border-radius: 8px;
+      padding: 5px 28px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #5c7368;
+    }
+
+    .browser-body {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      min-height: 340px;
+      background: #164a41;
+    }
+
+    .mock-sidebar {
+      background: #102a24;
+      padding: 20px 14px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mock-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 16px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .mock-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .mock-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .mock-nav-item.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .mock-main {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mock-topbar {
+      background: rgba(16, 42, 36, 0.72);
+      border-radius: 30px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .mock-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mock-item-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mock-item-thumb {
+      height: 68px;
+      border-radius: 10px;
+      background: #eef5f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #164a41;
+      font-size: 1.5rem;
+    }
+
+    .mock-item-cat {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #059669;
+      text-transform: uppercase;
+    }
+
+    .mock-item-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #102a24;
+    }
+
+    .mock-item-price {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #164a41;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.84rem;
+      color: #4c6b5e;
+      border-top: 1px solid rgba(18, 43, 34, 0.08);
+    }
+
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .browser-body { grid-template-columns: 1fr; }
+      .mock-sidebar { display: none; }
+      .mock-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .mobile-toggle { display: flex; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 78px;
+        left: 20px;
+        right: 20px;
+        background: #ffffff;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 14px;
+        border-radius: 16px;
+        box-shadow: 0 18px 36px rgba(18, 43, 34, 0.16);
+        border: 1px solid rgba(18, 43, 34, 0.08);
+        z-index: 100;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 10px 12px; border-radius: 10px; }
+      .nav-links a:hover { background: #eff7f2; }
+      .btn-login-link { display: none; }
+      .hero { padding: 36px 20px 42px; }
+    }
+  </style>
 </head>
-<body class="login-page">
+<body>
 
-  <div class="login-split-container" id="authContainer">
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <img src="assets/sari-logo.jpg" alt="SARI Logo" class="brand-logo">
+      <span class="brand-name">SARI</span>
+    </a>
 
-    <!-- LEFT BRAND BANNER -->
-    <div class="login-left-banner brand-section">
-      <div class="banner-content-box brand-content">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#features">Inventory</a></li>
+      <li><a href="#features">POS</a></li>
+      <li><a href="#preview">Analytics</a></li>
+      <li><a href="login.html">Pricing</a></li>
+    </ul>
 
-        <div class="banner-center-brand brand-logo">
-          <div class="banner-logo-wrap logo-symbol">
-            <img src="assets/sari-logo.jpg" alt="SARI Logo" class="banner-logo-img">
-          </div>
-          <h1 class="banner-brand-name">SARI</h1>
-          <div class="banner-brand-subline">
-            <span class="line-deco"></span>
-            <span class="subline-text">SMART TINDAHAN</span>
-            <span class="line-deco"></span>
-          </div>
-        </div>
+    <div class="nav-actions">
+      <a href="login.html" class="btn-login-link">Login</a>
+      <a href="login.html" class="btn-get-started-nav">Get Started</a>
+      <button type="button" class="mobile-toggle" id="mobileNavBtn" aria-label="Toggle Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
 
-        <!-- TAGLINE SA GITNA -->
-        <p class="banner-cursive-tagline">
-          Welcome back — your smart tindahan is waiting
-        </p>
-        
-        <!-- 4 CORE POS FEATURE ICONS -->
-        <div class="features-row-minimal features">
-          <div class="feature-item-min feature">
-            <div class="feat-icon-circle feature-icon">
+  <main>
+    <section class="hero">
+      <h1 class="hero-title">Manage Your Tindahan<br>Grow Your Future</h1>
+      <p class="hero-subtitle">
+        Track inventory, record sales, and manage credit ledgers effortlessly with SARI Smart Tindahan.
+      </p>
+      <a href="login.html" class="btn-hero-cta">
+        Get Started <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </section>
+
+    <section class="features-section" id="features">
+      <div class="features-grid">
+        <article class="feature-card card-sage">
+          <div class="feature-head">
+            <div class="feature-icon-box">
               <i class="fa-solid fa-cash-register"></i>
             </div>
-            <span>POS Checkout</span>
+            <h3>POS Checkout</h3>
           </div>
+          <p>Record transactions instantly with SARI's fast and intuitive checkout system.</p>
+        </article>
 
-          <div class="feature-item-min feature">
-            <div class="feat-icon-circle feature-icon">
+        <article class="feature-card card-mint">
+          <div class="feature-head">
+            <div class="feature-icon-box">
               <i class="fa-solid fa-boxes-stacked"></i>
             </div>
-            <span>Realtime Inventory</span>
+            <h3>Realtime Inventory</h3>
           </div>
+          <p>Track items, manage supplies, and receive low stock alerts in real-time.</p>
+        </article>
 
-          <div class="feature-item-min feature">
-            <div class="feat-icon-circle feature-icon">
+        <article class="feature-card card-lime">
+          <div class="feature-head">
+            <div class="feature-icon-box">
               <i class="fa-solid fa-book-bookmark"></i>
             </div>
-            <span>Credit Ledger</span>
+            <h3>Credit Ledger</h3>
           </div>
-
-          <div class="feature-item-min feature">
-            <div class="feat-icon-circle feature-icon">
-              <i class="fa-solid fa-chart-line"></i>
-            </div>
-            <span>Sales Analytics</span>
-          </div>
-        </div>
-
+          <p>Easily monitor, manage, and recover credit ledgers for your regular customers.</p>
+        </article>
       </div>
-    </div>
+    </section>
 
-    <!-- RIGHT LOGIN / SIGNUP FORM -->
-    <div class="login-right-section form-section" id="formSwitchSection">
-      
-      <!-- LOGIN FORM -->
-      <div class="form-wrapper login-card" id="loginFormWrapper">
-
-        <div class="card-logo-top mobile-logo">
-          <div class="card-logo-wrap mobile-logo-icon">
-            <img src="assets/sari-logo.jpg" alt="SARI Logo" class="card-logo-img">
+    <section class="preview-section" id="preview">
+      <div class="browser-mockup">
+        <div class="browser-bar">
+          <div class="browser-dots">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-yellow"></span>
+            <span class="dot dot-green"></span>
           </div>
-          <h2>SARI <span>STORE</span></h2>
+          <div class="browser-url">sari-smart-tindahan.web.app</div>
+          <div style="width: 44px;"></div>
         </div>
 
-        <div class="login-header">
-          <h2 class="welcome-title">Welcome back!</h2>
-          <p class="subtitle">Log in to manage your store.</p>
+        <div class="browser-body">
+          <aside class="mock-sidebar">
+            <div class="mock-brand">
+              <img src="assets/sari-logo.jpg" alt="Sari">
+              <span>Sari</span>
+            </div>
+            <div class="mock-nav-item active"><i class="fa-solid fa-house"></i> Home</div>
+            <div class="mock-nav-item"><i class="fa-solid fa-box"></i> Inventory</div>
+            <div class="mock-nav-item"><i class="fa-solid fa-cash-register"></i> Checkout</div>
+            <div class="mock-nav-item"><i class="fa-solid fa-chart-pie"></i> Dashboard</div>
+            <div class="mock-nav-item"><i class="fa-solid fa-money-check-dollar"></i> Credit Ledger</div>
+          </aside>
+
+          <div class="mock-main">
+            <div class="mock-topbar">
+              <span>Smart Tindahan Storefront</span>
+              <span><i class="fa-solid fa-bell"></i></span>
+            </div>
+
+            <div class="mock-cards">
+              <div class="mock-item-card">
+                <div class="mock-item-thumb"><i class="fa-solid fa-mug-hot"></i></div>
+                <span class="mock-item-cat">Coffee &amp; Tea</span>
+                <span class="mock-item-name">Nescafe Red</span>
+                <span class="mock-item-price">₱14.00</span>
+              </div>
+
+              <div class="mock-item-card">
+                <div class="mock-item-thumb"><i class="fa-solid fa-bottle-water"></i></div>
+                <span class="mock-item-cat">Beverage</span>
+                <span class="mock-item-name">Royal 1.5L</span>
+                <span class="mock-item-price">₱65.00</span>
+              </div>
+
+              <div class="mock-item-card">
+                <div class="mock-item-thumb"><i class="fa-solid fa-cookie-bite"></i></div>
+                <span class="mock-item-cat">Biscuits</span>
+                <span class="mock-item-name">SkyFlakes</span>
+                <span class="mock-item-price">₱8.00</span>
+              </div>
+
+              <div class="mock-item-card">
+                <div class="mock-item-thumb"><i class="fa-solid fa-pump-soap"></i></div>
+                <span class="mock-item-cat">Household</span>
+                <span class="mock-item-name">Palmolive Shampoo</span>
+                <span class="mock-item-price">₱8.00</span>
+              </div>
+            </div>
+          </div>
         </div>
-
-        <div id="loginErrorBox" class="error-message" role="alert" style="display:none;"></div>
-
-        <form id="loginForm">
-          <div class="input-group">
-            <label for="loginEmail">Email Address</label>
-            <div class="input-field-box input-wrapper">
-              <i class="fa-solid fa-envelope field-icon"></i>
-              <input type="email" id="loginEmail" name="email" placeholder="owner@example.com" autocomplete="email" required>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label for="loginPassword">Password</label>
-            <div class="input-field-box input-wrapper password-wrapper">
-              <i class="fa-solid fa-lock field-icon"></i>
-              <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-              <button type="button" class="toggle-eye password-toggle" id="toggleLoginPassword" aria-label="Show password">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="forgot-wrapper forgot-row">
-            <a href="forgot-password.html" class="forgot-link">Forgot Password?</a>
-          </div>
-
-          <button type="submit" id="btnLogin" class="btn-login login-button">
-            <i class="fa-solid fa-arrow-right"></i>
-            <span>Log In</span>
-          </button>
-        </form>
-
-        <p class="signup-text">
-          Don't have an account? <a href="#" id="switchToSignup">Sign Up</a>
-        </p>
-
       </div>
+    </section>
+  </main>
 
-      <!-- SIGN UP FORM -->
-      <div class="form-wrapper login-card" id="signupFormWrapper" style="display: none;">
+  <footer class="footer">
+    &copy; 2026 SARI Smart Tindahan. All rights reserved.
+  </footer>
 
-        <div class="card-logo-top mobile-logo">
-          <div class="card-logo-wrap mobile-logo-icon">
-            <img src="assets/sari-logo.jpg" alt="SARI Logo" class="card-logo-img">
-          </div>
-          <h2>SARI <span>STORE</span></h2>
-        </div>
+  <script>
+    const mobileNavBtn = document.getElementById('mobileNavBtn');
+    const navLinks = document.getElementById('navLinks');
 
-        <div class="login-header">
-          <h2 class="welcome-title">Create Account</h2>
-          <p class="subtitle">Sign up to start managing your store.</p>
-        </div>
-
-        <div id="signupErrorBox" class="error-message" role="alert" style="display:none;"></div>
-
-        <form id="signupForm">
-          <div class="input-group">
-            <label for="signupName">Store / Owner Name</label>
-            <div class="input-field-box input-wrapper">
-              <i class="fa-solid fa-user field-icon"></i>
-              <input type="text" id="signupName" placeholder="Juan Dela Cruz" required>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label for="signupEmail">Email Address</label>
-            <div class="input-field-box input-wrapper">
-              <i class="fa-solid fa-envelope field-icon"></i>
-              <input type="email" id="signupEmail" placeholder="owner@example.com" required>
-            </div>
-          </div>
-
-          <div class="input-group">
-            <label for="signupPassword">Password</label>
-            <div class="input-field-box input-wrapper password-wrapper">
-              <i class="fa-solid fa-lock field-icon"></i>
-              <input type="password" id="signupPassword" placeholder="Create a password" required>
-              <button type="button" class="toggle-eye password-toggle" id="toggleSignupPassword" aria-label="Show password">
-                <i class="fa-solid fa-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-login login-button">
-            <i class="fa-solid fa-user-plus"></i>
-            <span>Sign Up</span>
-          </button>
-        </form>
-
-        <p class="signup-text">
-          Already have an account? <a href="#" id="switchToLogin">Log In</a>
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <script type="module">
-    import { auth } from "./js/firebase-config.js";
-    import { 
-      signInWithEmailAndPassword, 
-      createUserWithEmailAndPassword, 
-      updateProfile 
-    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
-    const authContainer = document.getElementById("authContainer");
-    const loginWrapper = document.getElementById("loginFormWrapper");
-    const signupWrapper = document.getElementById("signupFormWrapper");
-    const switchToSignup = document.getElementById("switchToSignup");
-    const switchToLogin = document.getElementById("switchToLogin");
-
-    if (switchToSignup) {
-      switchToSignup.addEventListener("click", (e) => {
-        e.preventDefault();
-        authContainer.classList.add("signup-active");
-        loginWrapper.style.display = "none";
-        signupWrapper.style.display = "block";
-      });
-    }
-
-    if (switchToLogin) {
-      switchToLogin.addEventListener("click", (e) => {
-        e.preventDefault();
-        authContainer.classList.remove("signup-active");
-        signupWrapper.style.display = "none";
-        loginWrapper.style.display = "block";
-      });
-    }
-
-    const loginForm = document.getElementById("loginForm");
-    const loginErrorBox = document.getElementById("loginErrorBox");
-
-    if (loginForm) {
-      loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-
-        if (loginErrorBox) {
-          loginErrorBox.style.display = "none";
-          loginErrorBox.innerText = "";
-        }
-
-        try {
-          await signInWithEmailAndPassword(auth, email, password);
-          window.location.href = "homepage.html";
-        } catch (error) {
-          console.error("Login error:", error);
-          if (loginErrorBox) {
-            loginErrorBox.style.display = "block";
-            if (error.code === 'auth/invalid-credential' || error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-              loginErrorBox.innerText = "Mali ang email o password mo. Pakisubukan ulit.";
-            } else {
-              loginErrorBox.innerText = "May naganap na error: " + error.message;
-            }
-          }
-        }
-      });
-    }
-
-    const signupForm = document.getElementById("signupForm");
-    const signupErrorBox = document.getElementById("signupErrorBox");
-
-    if (signupForm) {
-      signupForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const name = document.getElementById("signupName").value.trim();
-        const email = document.getElementById("signupEmail").value.trim();
-        const password = document.getElementById("signupPassword").value;
-
-        if (signupErrorBox) {
-          signupErrorBox.style.display = "none";
-          signupErrorBox.innerText = "";
-        }
-
-        try {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          if (name) {
-            await updateProfile(userCredential.user, { displayName: name });
-          }
-          window.location.href = "homepage.html";
-        } catch (error) {
-          console.error("Signup error:", error);
-          if (signupErrorBox) {
-            signupErrorBox.style.display = "block";
-            if (error.code === 'auth/email-already-in-use') {
-              signupErrorBox.innerText = "May gumagamit na ng email na ito.";
-            } else if (error.code === 'auth/weak-password') {
-              signupErrorBox.innerText = "Dapat mahigit 6 na characters ang password.";
-            } else {
-              signupErrorBox.innerText = "May naganap na error: " + error.message;
-            }
-          }
-        }
-      });
-    }
-
-    const toggleLoginPassword = document.getElementById("toggleLoginPassword");
-    const loginPasswordInput = document.getElementById("loginPassword");
-    if (toggleLoginPassword && loginPasswordInput) {
-      toggleLoginPassword.addEventListener("click", () => {
-        const type = loginPasswordInput.getAttribute("type") === "password" ? "text" : "password";
-        loginPasswordInput.setAttribute("type", type);
-        const icon = toggleLoginPassword.querySelector("i") || toggleLoginPassword;
-        icon.classList.toggle("fa-eye");
-        icon.classList.toggle("fa-eye-slash");
-      });
-    }
-
-    const toggleSignupPassword = document.getElementById("toggleSignupPassword");
-    const signupPasswordInput = document.getElementById("signupPassword");
-    if (toggleSignupPassword && signupPasswordInput) {
-      toggleSignupPassword.addEventListener("click", () => {
-        const type = signupPasswordInput.getAttribute("type") === "password" ? "text" : "password";
-        signupPasswordInput.setAttribute("type", type);
-        const icon = toggleSignupPassword.querySelector("i") || toggleSignupPassword;
-        icon.classList.toggle("fa-eye");
-        icon.classList.toggle("fa-eye-slash");
+    if (mobileNavBtn && navLinks) {
+      mobileNavBtn.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
       });
     }
   </script>
+
 </body>
 </html>

@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,31 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SARI - Home</title>
 
-  <link rel="stylesheet" href="css/dashboard.css?v=13.0">
-  <link rel="stylesheet" href="css/inventory.css?v=13.0">
-  <link rel="stylesheet" href="css/extra.css?v=13.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=27.0">
+  <link rel="stylesheet" href="css/inventory.css?v=27.0">
+  <link rel="stylesheet" href="css/extra.css?v=27.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=13.0">
-
-  /* ALL-PAGE UNIFORM SIDEBAR ACTIVE SELECTOR */
-.sidebar-nav li.active,
-.sidebar-nav li.active a,
-.sidebar-nav .sidebar-link.active,
-.sidebar-link.active,
-a.sidebar-link[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border-radius: 12px !important;
-}
-
-/* ACTIVE ICON STYLING */
-.sidebar-nav li.active .sidebar-icon,
-.sidebar-link.active .sidebar-icon {
-    background-color: #9dc88d !important;
-    color: #4d774e !important;
-}
-  </style>
+  <link rel="stylesheet" href="css/style.css?v=27.0">
 </head>
 <body class="app-page">
 
@@ -45,7 +24,14 @@ a.sidebar-link[aria-current="page"] {
       </div>
 
       <nav class="sidebar-nav">
-        <a href="homepage.html" class="sidebar-link" aria-current="page">
+        <a href="dashboard.html" class="sidebar-link">
+          <span class="sidebar-icon">
+            <i class="fa-solid fa-chart-pie"></i>
+          </span>
+          <span class="sidebar-label">Dashboard</span>
+        </a>
+
+        <a href="homepage.html" class="sidebar-link active" aria-current="page">
           <span class="sidebar-icon">
             <i class="fa-solid fa-house"></i>
           </span>
@@ -64,13 +50,6 @@ a.sidebar-link[aria-current="page"] {
             <i class="fa-solid fa-cash-register"></i>
           </span>
           <span class="sidebar-label">Checkout</span>
-        </a>
-
-        <a href="dashboard.html" class="sidebar-link">
-          <span class="sidebar-icon">
-            <i class="fa-solid fa-chart-pie"></i>
-          </span>
-          <span class="sidebar-label">Dashboard</span>
         </a>
 
         <a href="credit-ledger.html" class="sidebar-link">
@@ -97,12 +76,7 @@ a.sidebar-link[aria-current="page"] {
 
       <div class="sidebar-spacer"></div>
 
-      <button
-        id="logoutBtn"
-        class="sidebar-logout"
-        type="button"
-        style="background:none; border:none; cursor:pointer; width:100%; text-align:left; color:inherit;"
-      >
+      <button id="logoutBtn" class="sidebar-logout logout-btn-reset" type="button">
         <span class="sidebar-icon">
           <i class="fa-solid fa-arrow-right-from-bracket"></i>
         </span>
@@ -114,53 +88,68 @@ a.sidebar-link[aria-current="page"] {
 
       <div class="topbar-row">
         <div class="topbar">
-          <div class="topbar-left"></div>
+          <div class="topbar-left">
+            <button type="button" id="mobileMenuToggle" class="mobile-menu-btn" aria-label="Toggle Menu" aria-expanded="false">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <h1 class="topbar-title">Home</h1>
+          </div>
 
-          <div style="display:flex; align-items:center; gap:15px;">
-            <a
-              href="notifications.html"
-              id="notificationBtn"
-              style="position:relative; background:rgba(255,255,255,0.1); color:#fff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; text-decoration:none;"
-              title="Notifications"
-              aria-label="Notifications"
-            >
-              <i class="fa-solid fa-bell" style="font-size:1rem;"></i>
-              <span
-                id="notifBadge"
-                style="display:none; position:absolute; top:-2px; right:-2px; background:#ef4444; color:#ffffff; font-size:10px; font-weight:800; padding:2px 5px; border-radius:10px; border:2px solid #111d17; min-width:18px; text-align:center;"
-              >0</span>
-            </a>
+          <div class="topbar-right">
+            <button type="button" id="notificationBtn" class="topbar-notif-btn" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notifBadge" style="display:none;">0</span>
+            </button>
 
-            <a
-              class="topbar-store"
-              id="profileBtn"
-              href="profile.html"
-              style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px;"
-            >
+            <a class="topbar-store topbar-profile-link" id="profileBtn" href="profile.html">
               <span class="topbar-avatar" id="avatarContainer"></span>
               <span id="topbarStoreName">Loading...</span>
+              <i class="fa-solid fa-chevron-down topbar-chevron"></i>
             </a>
           </div>
         </div>
       </div>
 
-      <div class="home-search-bar" style="margin-bottom:20px;">
-        <form id="searchForm" style="display:flex; width:100%; max-width:600px; margin:0 auto;">
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Search products..."
-            aria-label="Search products"
-            style="flex:1; padding:12px 18px; border-radius:20px; border:none; outline:none; font-size:0.95rem;"
-          >
+      <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications and stock status">
+        <div class="notif-panel-header">
+          <div class="notif-header-icon">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <h2>Stock Status &amp; Alerts</h2>
+            <p>Inventory, transactions, and credit notifications.</p>
+          </div>
+          <button type="button" id="closeNotifPanel" class="notif-panel-close" aria-label="Close notifications">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="notificationSummary" class="notif-summary"></div>
+
+        <div class="notif-panel-body">
+          <div id="notificationsContainer">
+            <div class="notif-loading">
+              <i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:#9DC88D; margin-bottom:10px;"></i>
+              <br>
+              Connecting to SARI database...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <form id="searchForm" class="topbar-search-form">
+          <input type="text" id="searchInput" placeholder="Search products..." aria-label="Search products" autocomplete="off">
+          <button type="button" id="clearSearchBtn" class="search-clear-btn" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <button type="submit" class="topbar-search-btn" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
         </form>
       </div>
 
-      <div
-        class="category-pills"
-        style="display:flex; gap:10px; overflow-x:auto; padding-bottom:15px; margin-bottom:20px;"
-        aria-label="Product categories"
-      >
+      <div class="category-pills" aria-label="Product categories">
         <button type="button" class="category-pill active" data-category="All" aria-pressed="true">All</button>
         <button type="button" class="category-pill" data-category="Household" aria-pressed="false">Household</button>
         <button type="button" class="category-pill" data-category="Beverage" aria-pressed="false">Beverage</button>
@@ -174,17 +163,88 @@ a.sidebar-link[aria-current="page"] {
       </div>
 
       <div id="productGrid" class="pos-grid" aria-live="polite">
-        <p style="grid-column:1 / -1; color:#fff; text-align:center; padding:40px;">
-          Naglo-load ng mga produkto...
-        </p>
+        <p class="empty-products">The product is still loading.</p>
       </div>
 
     </main>
   </div>
 
-  <script src="js/script.js?v=13.0" type="module"></script>
-  <script type="module" src="js/homepage.js?v=13.0"></script>
+  <script src="js/script.js?v=27.0" type="module"></script>
+  <script type="module" src="js/homepage.js?v=27.0"></script>
+  <script type="module" src="js/notification.js?v=27.0"></script>
+
+  <script>
+    const searchInputEl = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    if (searchInputEl && clearSearchBtn) {
+      searchInputEl.addEventListener('input', () => {
+        clearSearchBtn.style.display = searchInputEl.value.length > 0 ? 'block' : 'none';
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInputEl.value = '';
+        clearSearchBtn.style.display = 'none';
+        searchInputEl.focus();
+        searchInputEl.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
+    const menuToggleBtn = document.getElementById('mobileMenuToggle');
+    const appSidebar = document.getElementById('sidebar');
+
+    if (menuToggleBtn && appSidebar) {
+      menuToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = appSidebar.classList.toggle('mobile-open');
+        menuToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        const icon = menuToggleBtn.querySelector('i');
+        if (icon) {
+          icon.className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (appSidebar.classList.contains('mobile-open') && !appSidebar.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+          appSidebar.classList.remove('mobile-open');
+          menuToggleBtn.setAttribute('aria-expanded', 'false');
+          const icon = menuToggleBtn.querySelector('i');
+          if (icon) icon.className = 'fa-solid fa-bars';
+        }
+      });
+    }
+
+    const notifBtn = document.getElementById('notificationBtn');
+    const notifPanel = document.getElementById('notifPanel');
+    const notifCloseBtn = document.getElementById('closeNotifPanel');
+
+    function setNotifPanel(open) {
+      notifPanel.classList.toggle('open', open);
+      notifBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    if (notifBtn && notifPanel) {
+      notifBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setNotifPanel(!notifPanel.classList.contains('open'));
+      });
+
+      if (notifCloseBtn) {
+        notifCloseBtn.addEventListener('click', () => setNotifPanel(false));
+      }
+
+      document.addEventListener('click', (e) => {
+        if (notifPanel.classList.contains('open') && !notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
+          setNotifPanel(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setNotifPanel(false);
+      });
+    }
+  </script>
 
 </body>
 </html>
-```

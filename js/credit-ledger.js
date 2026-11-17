@@ -15,6 +15,17 @@ import {
 let currentUserId = null;
 let allCredits = [];
 
+const escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+const peso = (n) =>
+  `₱${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 checkAuth(async (user) => {
   currentUserId = user.uid;
 
@@ -68,6 +79,13 @@ checkAuth(async (user) => {
   loadCreditLedger();
 });
 
+function toDateSafe(raw) {
+  if (!raw) return null;
+  if (typeof raw.toDate === "function") return raw.toDate();
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 async function loadCreditLedger() {
   try {
     const credQuery = query(collection(db, "credits"), where("userId", "==", currentUserId));
@@ -81,27 +99,27 @@ async function loadCreditLedger() {
     const now = new Date();
     const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const txQuery = query(
-      collection(db, "transactions"),
-      where("userId", "==", currentUserId),
-      where("payment_method", "==", "Cash")
+    // Kinukuha lahat ng transaction ng user, tapos sinasala sa JS para
+    // tanggapin ang "Cash", "cash" at kahit anong letra ang gamit.
+    const txSnap = await getDocs(
+      query(collection(db, "transactions"), where("userId", "==", currentUserId))
     );
-    const txSnap = await getDocs(txQuery);
 
     let collectedThisMonth = 0;
     txSnap.forEach((docSnap) => {
       const data = docSnap.data();
-      if (data.created_at) {
-        const txDate = data.created_at.toDate();
-        if (txDate >= firstDayOfMonth) {
-          collectedThisMonth += Number(data.total_amount || 0);
-        }
+      const method = String(data.payment_method || data.paymentMethod || "").trim().toLowerCase();
+      if (method !== "cash") return;
+
+      const txDate = toDateSafe(data.created_at || data.createdAt);
+      if (txDate && txDate >= firstDayOfMonth) {
+        collectedThisMonth += Number(data.total_amount || data.totalAmount || 0);
       }
     });
 
     const collectedEl = document.getElementById("statCollectedThisMonth");
     if (collectedEl) {
-      collectedEl.innerText = `₱${collectedThisMonth.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      collectedEl.innerText = peso(collectedThisMonth);
     }
 
     renderLedger();
@@ -137,7 +155,7 @@ function renderLedger() {
     if (el) el.innerText = text;
   };
 
-  setElemText("statTotalOwed", `₱${totalOwed.toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+  setElemText("statTotalOwed", peso(totalOwed));
   setElemText("statCustomerCount", uniqueCustomers.size);
   setElemText("statOverdueCount", overdueCount);
 
@@ -154,7 +172,8 @@ function renderLedger() {
   }
 
   tbody.innerHTML = filtered.map((cred) => {
-    const initials = (cred.customerName || "CU").substring(0, 2).toUpperCase();
+    const safeName = escapeHtml(cred.customerName || "");
+    const initials = escapeHtml((cred.customerName || "CU").substring(0, 2).toUpperCase());
     const amount = Number(cred.amount || 0);
     const isPaid = cred.isPaid === true;
     const hasDebt = !isPaid && amount > 0;
@@ -164,25 +183,26 @@ function renderLedger() {
       : `<span style="background:#fee2e2; color:#dc2626; padding:4px 12px; border-radius:20px; font-weight:800; font-size:11px;">Unpaid</span>`;
 
     const actionBtn = hasDebt
-      ? `<button type="button" class="btn-mark-paid" data-id="${cred.id}" data-name="${cred.customerName}" data-amount="${amount}" style="background: #164a41; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 800; transition: background 0.15s ease;">
+      ? `<button type="button" class="btn-mark-paid" data-id="${escapeHtml(cred.id)}" data-name="${safeName}" data-amount="${amount}" style="background: #164a41; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 800; transition: background 0.15s ease;">
           <i class="fa-solid fa-check"></i> Paid
         </button>`
       : `<span style="color: #94a3b8; font-size: 12px; font-style: italic;">Settled</span>`;
 
-    const displayDate = cred.date || (cred.createdAt ? new Date(cred.createdAt.toDate()).toLocaleDateString() : 'N/A');
+    const createdDate = toDateSafe(cred.createdAt);
+    const displayDate = cred.date || (createdDate ? createdDate.toLocaleDateString() : "N/A");
 
     return `
       <tr>
         <td>
           <div style="display: flex; align-items: center; gap: 10px; font-weight: 800;">
             <span style="background:#164a41; color:#fff; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px;">${initials}</span> 
-            ${cred.customerName || ''}
+            ${safeName}
           </div>
         </td>
-        <td style="color: #64748b;">${cred.phone || 'N/A'}</td>
+        <td style="color: #64748b;">${escapeHtml(cred.phone || "N/A")}</td>
         <td style="font-weight: 800;">₱${amount.toFixed(2)}</td>
-        <td style="color: #64748b;">₱${(cred.creditLimit || 2000).toLocaleString('en-US')}</td>
-        <td style="color: #64748b;">${displayDate}</td>
+        <td style="color: #64748b;">₱${Number(cred.creditLimit || 2000).toLocaleString("en-US")}</td>
+        <td style="color: #64748b;">${escapeHtml(displayDate)}</td>
         <td>${statusPill}</td>
         <td style="text-align: center;">${actionBtn}</td>
       </tr>
@@ -191,34 +211,42 @@ function renderLedger() {
 
   document.querySelectorAll(".btn-mark-paid").forEach((btn) => {
     btn.addEventListener("click", () => {
-      markPaid(btn.dataset.id, btn.dataset.name, Number(btn.dataset.amount));
+      markPaid(btn, btn.dataset.id, btn.dataset.name, Number(btn.dataset.amount));
     });
   });
 }
 
-async function markPaid(creditId, customerName, paidAmount) {
-  if (confirm(`Mark credit for ${customerName} as fully paid?`)) {
-    try {
-      const credRef = doc(db, "credits", creditId);
-      await updateDoc(credRef, {
-        isPaid: true,
-        updatedAt: serverTimestamp()
-      });
+async function markPaid(btn, creditId, customerName, paidAmount) {
+  if (!confirm(`Mark credit for ${customerName} as fully paid?`)) return;
 
-      await addDoc(collection(db, "transactions"), {
-        userId: currentUserId,
-        payment_method: "Cash",
-        customer_name: customerName,
-        total_amount: paidAmount,
-        created_at: serverTimestamp()
-      });
+  // Iwas double-click na magdadalawang transaction
+  if (btn) btn.disabled = true;
 
-      alert("Payment successful!");
-      loadCreditLedger();
-    } catch (error) {
-      console.error("Error updating payment:", error);
-      alert("Failed to process payment: " + error.message);
-    }
+  try {
+    const credRef = doc(db, "credits", creditId);
+    await updateDoc(credRef, {
+      isPaid: true,
+      paidAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    // Itinatala bilang Cash na nakolekta (lalabas sa Dashboard at Transactions)
+    await addDoc(collection(db, "transactions"), {
+      userId: currentUserId,
+      payment_method: "Cash",
+      type: "credit_payment",
+      credit_id: creditId,
+      customer_name: customerName,
+      total_amount: paidAmount,
+      created_at: serverTimestamp()
+    });
+
+    alert("Payment successful!");
+    loadCreditLedger();
+  } catch (error) {
+    console.error("Error updating payment:", error);
+    alert("Failed to process payment: " + error.message);
+    if (btn) btn.disabled = false;
   }
 }
 

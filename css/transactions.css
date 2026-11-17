@@ -1,0 +1,244 @@
+ · CSS
+/* =========================================
+   SARI - transactions.css (COMPACT)
+   Page-specific styles para sa transactions.html
+   May !important para talunin ang inline styles ng HTML.
+   ========================================= */
+ 
+/* ---------- TOPBAR ---------- */
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+ 
+.topbar-page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+}
+ 
+.topbar-export-btn {
+  padding: 7px 14px !important;
+  font-size: 0.82rem;
+  gap: 7px !important;
+}
+ 
+/* ---------- SUMMARY CARDS ---------- */
+.txn-summary-row {
+  display: flex;
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+  flex-wrap: wrap;
+}
+ 
+.txn-summary-card {
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  gap: 10px !important;
+  min-width: 140px !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+ 
+.txn-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+ 
+.txn-summary-card > span {
+  width: 32px !important;
+  height: 32px !important;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+ 
+.txn-summary-card .label {
+  font-size: 10px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+ 
+.txn-summary-card .value {
+  font-size: 1rem !important;
+  line-height: 1.2;
+}
+ 
+.txn-range-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px !important;
+  font-size: 0.82rem;
+  border-radius: 10px !important;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+ 
+.txn-range-btn:hover {
+  background: #e2e8f0 !important;
+}
+ 
+/* ---------- TABLE PANEL ---------- */
+.inventory-table-panel {
+  width: 100%;
+  padding: 14px !important;
+  border-radius: 16px !important;
+}
+ 
+.inventory-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+ 
+.inventory-table thead th {
+  padding: 0 8px 8px !important;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+ 
+#transactionTableBody td {
+  padding: 8px !important;
+  border-bottom: 1px solid #eef2f0;
+  color: #1e293b;
+  font-size: 0.82rem;
+  vertical-align: middle;
+}
+ 
+#transactionTableBody tr:last-child td {
+  border-bottom: none;
+}
+ 
+#transactionTableBody tr:hover {
+  background: #f8fafc;
+}
+ 
+#transactionTableBody td:nth-child(2) > div:first-child {
+  font-size: 0.84rem;
+}
+ 
+#transactionTableBody td:nth-child(2) > div:last-child {
+  font-size: 0.7rem !important;
+  max-width: 340px !important;
+}
+ 
+.inventory-table .actions-col,
+#transactionTableBody td:last-child {
+  text-align: right;
+}
+ 
+/* ---------- PAYMENT BADGES ---------- */
+.badge-cash,
+.badge-credit,
+.payment-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+ 
+.badge-cash {
+  background: #dcfce7;
+  color: #15803d;
+}
+ 
+.badge-credit {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+ 
+/* ---------- ACTION BUTTONS ---------- */
+.txn-action-btn,
+.view-receipt-btn,
+.btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 8px;
+  background: #e0f2eb;
+  color: #164a41;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+ 
+.txn-action-btn:hover,
+.view-receipt-btn:hover,
+.btn-view:hover {
+  background: #164a41;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+ 
+/* ---------- EMPTY / LOADING STATE ---------- */
+.txn-empty {
+  text-align: center;
+  color: #7c8b82;
+  padding: 24px !important;
+}
+ 
+/* ---------- RECEIPT MODAL ---------- */
+#receiptModal.show,
+#receiptModal[style*="display: flex"] {
+  display: flex !important;
+}
+ 
+#modalItems {
+  font-size: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+ 
+#modalItems .receipt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px dotted #ddd;
+}
+ 
+#modalItems .receipt-item:last-child {
+  border-bottom: none;
+}
+ 
+.receipt-item-info strong {
+  display: block;
+  font-size: 12px;
+}
+ 
+.receipt-item-info small {
+  display: block;
+  color: #777;
+  font-size: 11px;
+}
+ 
+
+@media print {
+  .sidebar,
+  .topbar-row,
+  .txn-summary-row,
+  .inventory-table-panel,
+  .export-modal,
+  #printReceiptBtn,
+  #closeReceiptBtn {
+    display: none !important;
+  }
+ 
+  #receiptModal {
+    position: static !important;
+    background: none !important;
+    display: block !important;
+  }
+}
+ 

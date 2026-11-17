@@ -1,556 +1,449 @@
 import { db } from "./firebase-config.js";
-import { checkAuth, logoutUser } from "./auth.js";
+import { checkAuth } from "./auth.js";
 import {
   collection,
   query,
   where,
   onSnapshot,
-  getDoc,
-  doc
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// Global variables para sa state management
 let currentUserId = null;
 let storeName = "My Store";
 let allTransactions = [];
+let rangeIndex = 0;
 
-// Tatlong pinagmumulan ng benta data:
-//  - root: 'transactions' collection (benta galing sa Web App)
-//  - legacy: 'users/{uid}/transactions' subcollection (lumang lokasyon)
-//  - orders: 'orders' collection (benta galing sa Mobile App)
-const sources = { root: [], legacy: [], orders: [] };
+const RANGES = ["Today", "This Week", "This Month", "All Time"];
 
-// 1. Suriin kung authenticated ang user bago mag-load ng data
-checkAuth(async (user) => {
-  currentUserId = user.uid;
+const tableBody = document.getElementById("transactionTableBody");
+const statCreditSales = document.getElementById("statCreditSales");
+const statCashSales = document.getElementById("statCashSales");
+const statTotalTransactions = document.getElementById("statTotalTransactions");
+const rangeBtn = document.querySelector(".txn-range-btn");
 
-  const topbarEl = document.getElementById("topbarStoreName") || document.getElementById("topbarUserEmail");
-  const avatarContainer = document.getElementById("avatarContainer") || document.getElementById("topbarAvatarContainer");
-
-  if (topbarEl) {
-    topbarEl.style.color = "#ffffff";
-    topbarEl.style.fontWeight = "700";
-    topbarEl.innerText = "Loading...";
-  }
-
-  try {
-    // Kunin ang impormasyon ng tindahan mula sa 'users' collection
-    const userDoc = await getDoc(doc(db, "users", currentUserId));
-    let profileImg = null;
-
-    if (userDoc.exists()) {
-      const data = userDoc.data();
-      storeName = data.store_name || data.full_name || "My Store";
-      profileImg = data.profile_image || null;
-
-      if (topbarEl) {
-        topbarEl.innerText = storeName;
-      }
-    } else {
-      if (topbarEl) topbarEl.innerText = "My Store";
-    }
-
-    // Set up ang avatar image ng user sa topbar
-    if (avatarContainer) {
-      if (profileImg) {
-        avatarContainer.style.backgroundImage = `url("${profileImg}")`;
-        avatarContainer.style.backgroundSize = "cover";
-        avatarContainer.style.backgroundPosition = "center";
-        avatarContainer.innerHTML = "";
-      } else {
-        avatarContainer.style.backgroundImage = "";
-        avatarContainer.style.backgroundColor = "#ffffff";
-        avatarContainer.style.color = "#1b382b";
-        avatarContainer.style.display = "flex";
-        avatarContainer.style.alignItems = "center";
-        avatarContainer.style.justifyContent = "center";
-        avatarContainer.style.borderRadius = "50%";
-        avatarContainer.style.width = "32px";
-        avatarContainer.style.height = "32px";
-        avatarContainer.innerHTML = `<i class="fa-solid fa-user"></i>`;
-      }
-    }
-  } catch (error) {
-    console.error("Error fetching store info:", error);
-    if (topbarEl) topbarEl.innerText = "My Store";
-  }
-
-  // Simulan ang realtime listener para sa mga benta
-  loadTransactionsRealtime();
-});
-
-// 2. Realtime listener para sa tatlong pinagmumulan ng benta sa Firestore
-function loadTransactionsRealtime() {
-  if (!currentUserId) return;
-
-  const listen = (ref, key, tag) => {
-    onSnapshot(
-      ref,
-      (snapshot) => {
-        sources[key] = snapshot.docs.map((d) => ({
-          id: d.id,
-          _src: tag,
-          ...d.data()
-        }));
-        rebuildTransactions();
-      },
-      (error) => {
-        console.error(`Error fetching ${tag}:`, error);
-        rebuildTransactions();
-      }
-    );
-  };
-
-  // Web app transactions
-  listen(
-    query(collection(db, "transactions"), where("userId", "==", currentUserId)),
-    "root",
-    "transactions"
-  );
-
-  // Legacy transactions
-  listen(
-    collection(db, "users", currentUserId, "transactions"),
-    "legacy",
-    "users/transactions"
-  );
-
-  // Mobile app orders
-  listen(
-    query(collection(db, "orders"), where("userId", "==", currentUserId)),
-    "orders",
-    "orders"
-  );
-}
-
-// Helper para sa pagkuha ng timestamp value
-function txnTime(t) {
-  return getTimestampValue(t.createdAt || t.created_at || t.createdAtMs);
-}
-
-// 3. Pagsasamahin ang mga benta at tatanggalin ang duplicate records
-function rebuildTransactions() {
-  const map = new Map();
-
-  sources.legacy.forEach((t) => map.set(`legacy:${t.id}`, t));
-  sources.root.forEach((t) => map.set(`txn:${t.id}`, t));
-
-  // Iniiwasan ang duplication: laktawan ang mga order na nagmula sa 'web_app' dahil nasa 'transactions' na sila
-  sources.orders
-    .filter((o) => o.source !== "web_app")
-    .forEach((o) => map.set(`order:${o.id}`, o));
-
-  // I-sort mula sa pinakabago hanggang pinakaluma
-  allTransactions = [...map.values()].sort((a, b) => txnTime(b) - txnTime(a));
-
-  renderTransactions();
-}
-
-// Standardized timestamp parser
-function getTimestampValue(value) {
-  if (!value) return 0;
-
-  if (typeof value.toMillis === "function") {
-    return value.toMillis();
-  }
-
-  if (typeof value.toDate === "function") {
-    return value.toDate().getTime();
-  }
-
-  if (value instanceof Date) {
-    return value.getTime();
-  }
-
-  if (typeof value === "number") {
-    return value;
-  }
-
-  const parsed = new Date(value).getTime();
-
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
-
-// Formatter para sa customer name
-function displayCustomer(txn) {
-  const name = String(txn.customerName || txn.customer_name || "").trim();
-  if (!name || name.toLowerCase() === "cash") return "Walk-in Customer";
-  return name;
-}
-
-// 4. I-render ang data sa UI Table at i-compute ang summary totals
-function renderTransactions() {
-  let creditSales = 0;
-  let cashSales = 0;
-
-  allTransactions.forEach((txn) => {
-    const amount = Number(
-      txn.totalAmount ||
-      txn.total_amount ||
-      0
-    );
-
-    const method = String(
-      txn.paymentMethod ||
-      txn.payment_method ||
-      "cash"
-    ).toLowerCase();
-
-    if (method.includes("credit") || method.includes("utang")) {
-      creditSales += amount;
-    } else {
-      cashSales += amount;
-    }
-  });
-
-  const setElemText = (id, value) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.innerText = value;
-    }
-  };
-
-  // Update ang Summary Cards sa itaas
-  setElemText(
-    "statCreditSales",
-    `₱${creditSales.toLocaleString("en-US", {
-      minimumFractionDigits: 2
-    })}`
-  );
-
-  setElemText(
-    "statCashSales",
-    `₱${cashSales.toLocaleString("en-US", {
-      minimumFractionDigits: 2
-    })}`
-  );
-
-  setElemText(
-    "statTotalTransactions",
-    allTransactions.length
-  );
-
-  const tbody = document.getElementById("transactionTableBody");
-
-  if (!tbody) return;
-
-  // Render kapag walang records
-  if (allTransactions.length === 0) {
-    tbody.innerHTML = `
-      <tr>
-        <td
-          colspan="5"
-          style="
-            text-align:center;
-            color:#7c8b82;
-            padding:30px;
-          "
-        >
-          No transactions recorded yet.
-        </td>
-      </tr>
-    `;
-    return;
-  }
-
-  // Populate ang rows ng Table
-  tbody.innerHTML = allTransactions
-    .map((txn, index) => {
-      const amount = Number(
-        txn.totalAmount ||
-        txn.total_amount ||
-        0
-      );
-
-      const paymentMethod = String(
-        txn.paymentMethod ||
-        txn.payment_method ||
-        "cash"
-      ).toLowerCase();
-
-      const isCredit = paymentMethod.includes("credit") || paymentMethod.includes("utang");
-      const pillClass = isCredit ? "credit" : "cash";
-      const customerDisplay = displayCustomer(txn);
-
-      // Auto-generate ng Receipt Number halimbawa: #T-0002[cite: 18, 19]
-      const receiptNo = `#T-${String(allTransactions.length - index).padStart(4, "0")}`;
-
-      let dateFormatted = "N/A";
-      const timestamp = txnTime(txn);
-
-      if (timestamp > 0) {
-        const date = new Date(timestamp);
-
-        dateFormatted =
-          date.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric"
-          }) +
-          " " +
-          date.toLocaleTimeString("en-US", {
-            hour: "2-digit",
-            minute: "2-digit"
-          });
-      }
-
-      const pillStyle = isCredit
-        ? "background:#f3e8ff;color:#7e22ce;"
-        : "background:#dcfce7;color:#15803d;";
-
-      const displayMethod = isCredit ? "Credit / Utang" : "Cash";
-
-      return `
-        <tr style="border-bottom:1px solid #f1f5f9;">
-          <td
-            class="receipt-cell"
-            style="
-              padding:14px 0;
-              font-weight:700;
-              color:#1e293b;
-            "
-          >
-            ${receiptNo}
-          </td>
-
-          <td
-            style="
-              padding:14px 0;
-              color:#334155;
-            "
-          >
-            ${escapeHtml(customerDisplay)}
-          </td>
-
-          <td
-            class="price-cell"
-            style="
-              padding:14px 0;
-              font-weight:700;
-              color:#0f172a;
-            "
-          >
-            ₱${amount.toFixed(2)}
-          </td>
-
-          <td style="padding:14px 0;">
-            <span
-              class="payment-pill ${pillClass}"
-              style="
-                padding:4px 10px;
-                border-radius:20px;
-                font-size:.75rem;
-                font-weight:700;
-                ${pillStyle}
-              "
-            >
-              ${displayMethod}
-            </span>
-          </td>
-
-          <td
-            class="actions-cell"
-            style="
-              padding:14px 0;
-              text-align:right;
-            "
-          >
-            <button
-              type="button"
-              class="view-receipt-link"
-              data-id="${escapeHtml(txn.id)}"
-              data-index="${index}"
-              data-receipt="${receiptNo}"
-              data-customer="${escapeHtml(customerDisplay)}"
-              data-amount="₱${amount.toFixed(2)}"
-              data-payment="${displayMethod}"
-              data-date="${dateFormatted}"
-              style="
-                background:none;
-                border:none;
-                color:#164a41;
-                font-weight:bold;
-                cursor:pointer;
-              "
-            >
-              View Receipt
-            </button>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-
-  // Event listener para sa "View Receipt" button[cite: 18, 19]
-  document
-    .querySelectorAll(".view-receipt-link")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const setModalText = (id, text) => {
-          const element = document.getElementById(id);
-          if (element) {
-            element.innerText = text;
-          }
-        };
-
-        setModalText("modalReceiptId", button.dataset.receipt);
-        setModalText("modalCustomer", button.dataset.customer);
-        setModalText("modalAmount", button.dataset.amount);
-        setModalText("modalPayment", button.dataset.payment);
-        setModalText("modalDate", button.dataset.date);
-        setModalText("modalStoreName", storeName);
-
-        renderReceiptItems(allTransactions[Number(button.dataset.index)]);
-
-        const modal = document.getElementById("receiptModal");
-        if (modal) {
-          modal.style.display = "flex";
-        }
-      });
-    });
-}
-
-// 5. I-ensure ang container para sa listahan ng mga biniling item sa resibo
-function ensureItemsBox() {
-  let box = document.getElementById("modalItems");
-  if (box) return box;
-
-  const amountEl = document.getElementById("modalAmount");
-  if (!amountEl) return null;
-
-  let node = amountEl;
-  while (
-    node.parentElement &&
-    node.parentElement.id !== "receiptModal" &&
-    node.parentElement.children.length < 3
-  ) {
-    node = node.parentElement;
-  }
-  if (!node.parentElement) return null;
-
-  box = document.createElement("div");
-  box.id = "modalItems";
-  node.parentElement.insertBefore(box, node);
-  return box;
-}
-
-// 6. I-render ang mga partikular na paninda sa loob ng Receipt Modal[cite: 19]
-function renderReceiptItems(txn) {
-  const box = ensureItemsBox();
-  if (!box) return;
-
-  const items = txn && Array.isArray(txn.items) ? txn.items : [];
-
-  const header = `
-    <div style="font-weight:700; margin:12px 0 6px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-      List of Purchased Items
-    </div>
-  `;
-
-  if (items.length === 0) {
-    box.innerHTML = header + `
-      <div style="font-size:.85rem; opacity:.7; padding-bottom:10px;">
-        No details available for the purchased items.
-      </div>
-    `;
-    return;
-  }
-
-  const rows = items.map((item) => {
-    const name = String(item.name || item.productName || item.barcode || "Item");
-    const qty = Number(item.quantity ?? item.qty ?? 1);
-    const price = Number(item.price ?? item.unitPrice ?? 0);
-    const line = item.subtotal != null ? Number(item.subtotal) : price * qty;
-
-    return `
-      <div style="display:flex; justify-content:space-between; gap:12px; font-size:.9rem; padding:3px 0;">
-        <div style="min-width:0;">
-          <div style="font-weight:600; overflow-wrap:anywhere;">${escapeHtml(name)}</div>
-          <div style="font-size:.78rem; opacity:.7;">${qty} × ₱${price.toFixed(2)}</div>
-        </div>
-        <div style="font-weight:700; white-space:nowrap;">₱${line.toFixed(2)}</div>
-      </div>
-    `;
-  }).join("");
-
-  box.innerHTML = header + rows + `
-    <div style="border-bottom:1px dashed #cbd5e1; margin-top:8px;"></div>
-  `;
-}
-
-// 7. Modal Close Button Event Listener[cite: 19]
-const closeReceiptBtn = document.getElementById("closeReceiptBtn");
-if (closeReceiptBtn) {
-  closeReceiptBtn.addEventListener("click", () => {
-    const modal = document.getElementById("receiptModal");
-    if (modal) {
-      modal.style.display = "none";
-    }
-  });
-}
-
-// 8. Print Receipt Button Event Listener[cite: 19]
-const printReceiptBtn = document.getElementById("printReceiptBtn");
-if (printReceiptBtn) {
-  printReceiptBtn.addEventListener("click", () => {
-    window.print();
-  });
-}
-
-// 9. FUNCTIONAL CSV EXPORT: I-download ang transactions sa Excel/CSV File[cite: 20]
-const exportBtn = document.getElementById("exportBtn");
-if (exportBtn) {
-  exportBtn.addEventListener("click", () => {
-    if (!allTransactions || allTransactions.length === 0) {
-      alert("No transaction records available to export.");
-      return;
-    }
-
-    // Header ng CSV File
-    let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Receipt No,Customer,Total Amount (PHP),Payment Method,Date\n";
-
-    // Isulat ang bawat transaction record sa CSV
-    allTransactions.forEach((txn, index) => {
-      const receiptNo = `#T-${String(allTransactions.length - index).padStart(4, "0")}`;
-      const customer = displayCustomer(txn).replace(/,/g, " ");
-      const amount = Number(txn.totalAmount || txn.total_amount || 0).toFixed(2);
-      const paymentMethod = String(txn.paymentMethod || txn.payment_method || "cash").toLowerCase();
-      const methodStr = paymentMethod.includes("credit") || paymentMethod.includes("utang") ? "Credit / Utang" : "Cash";
-
-      let dateFormatted = "N/A";
-      const timestamp = txnTime(txn);
-      if (timestamp > 0) {
-        dateFormatted = new Date(timestamp).toLocaleString('en-US').replace(/,/g, "");
-      }
-
-      csvContent += `"${receiptNo}","${customer}","${amount}","${methodStr}","${dateFormatted}"\n`;
-    });
-
-    // Auto-download file sa browser
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `SARI_Transactions_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-
-    link.click();
-    document.body.removeChild(link);
-  });
-}
-
-// 10. Logout Button Event Listener
-const logoutBtn = document.getElementById("logoutBtn");
-if (logoutBtn) {
-  logoutBtn.addEventListener("click", logoutUser);
-}
-
-// Security Helper: HTML Escaper para maiwasan ang XSS Injection
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
+    .replace(/'/g, "&#39;");
+}
+
+function peso(n) {
+  return "₱" + Number(n || 0).toLocaleString("en-PH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function txnTime(txn) {
+  if (txn.createdAt && typeof txn.createdAt.toMillis === "function") {
+    return txn.createdAt.toMillis();
+  }
+  if (txn.createdAtMs) return Number(txn.createdAtMs);
+  if (txn.timestamp && typeof txn.timestamp.toMillis === "function") {
+    return txn.timestamp.toMillis();
+  }
+  if (txn.date) {
+    const parsed = Date.parse(txn.date);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+  return Date.now();
+}
+
+function displayCustomer(txn) {
+  const name = String(txn.customerName || txn.customer || "").trim();
+  return name || "Walk-in Customer";
+}
+
+function isCredit(txn) {
+  const m = String(txn.paymentMethod || txn.payment || "").toLowerCase();
+  return m.includes("credit") || m.includes("utang");
+}
+
+function getTxnItems(txn) {
+  const rawList = Array.isArray(txn.items)
+    ? txn.items
+    : Array.isArray(txn.cart)
+      ? txn.cart
+      : Array.isArray(txn.products)
+        ? txn.products
+        : Array.isArray(txn.orderItems)
+          ? txn.orderItems
+          : [];
+
+  if (rawList.length > 0) {
+    return rawList.map((item) => ({
+      name: item.name || item.productName || item.title || "Item",
+      quantity: Number(item.quantity ?? item.qty ?? item.count ?? 1),
+      price: Number(item.price ?? item.unitPrice ?? item.sellingPrice ?? 0)
+    }));
+  }
+
+  if (txn.itemName || txn.productName) {
+    return [{
+      name: txn.itemName || txn.productName,
+      quantity: Number(txn.quantity ?? txn.qty ?? 1),
+      price: Number(txn.price ?? txn.totalAmount ?? 0)
+    }];
+  }
+
+  return [];
+}
+
+function itemsSummary(txn) {
+  const items = getTxnItems(txn);
+  if (!items.length) return "Walang item details";
+  return items.map((i) => `${i.name} (x${i.quantity})`).join(", ");
+}
+
+function inRange(txn) {
+  const t = txnTime(txn);
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  if (rangeIndex === 0) return t >= startToday;
+  if (rangeIndex === 1) return t >= startToday - 6 * 86400000;
+  if (rangeIndex === 2) return t >= new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  return true;
+}
+
+function getFiltered() {
+  return allTransactions.filter(inRange);
+}
+
+function render() {
+  const list = getFiltered();
+
+  let creditTotal = 0;
+  let cashTotal = 0;
+  list.forEach((t) => {
+    const amt = Number(t.totalAmount || 0);
+    if (isCredit(t)) creditTotal += amt;
+    else cashTotal += amt;
+  });
+
+  if (statCreditSales) statCreditSales.innerText = peso(creditTotal);
+  if (statCashSales) statCashSales.innerText = peso(cashTotal);
+  if (statTotalTransactions) statTotalTransactions.innerText = list.length;
+
+  if (!list.length) {
+    const hidden = allTransactions.length - list.length;
+    const hint = hidden > 0
+      ? ` May ${hidden} transaction sa ibang panahon. Pindutin ang "${RANGES[rangeIndex]}" para palitan.`
+      : "";
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="5" class="txn-empty">Walang transaction sa napiling panahon.${hint}</td>
+      </tr>`;
+    return;
+  }
+
+  tableBody.innerHTML = list.map((t) => {
+    const credit = isCredit(t);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(t.receiptNo)}</strong></td>
+        <td><strong>${escapeHtml(displayCustomer(t))}</strong></td>
+        <td><strong>${peso(t.totalAmount)}</strong></td>
+        <td><span class="${credit ? "badge-credit" : "badge-cash"}">${credit ? "Credit / Utang" : "Cash"}</span></td>
+        <td style="text-align:right;"><button type="button" class="txn-action-btn" data-id="${t.id}"><i class="fa-solid fa-eye"></i> View</button></td>
+      </tr>`;
+  }).join("");
+
+  tableBody.querySelectorAll(".txn-action-btn").forEach((btn) => {
+    btn.addEventListener("click", () => openReceipt(btn.dataset.id));
+  });
+}
+
+function loadTransactions() {
+  onSnapshot(
+    query(collection(db, "transactions"), where("userId", "==", currentUserId)),
+    (snapshot) => {
+      const rows = [];
+      snapshot.forEach((d) => {
+        const data = d.data();
+        const items = getTxnItems({ ...data });
+        const amount = Number(data.totalAmount || 0);
+        if (items.length === 0 && amount <= 0) return;
+        rows.push({ id: d.id, ...data });
+      });
+
+      rows.sort((a, b) => txnTime(b) - txnTime(a));
+      rows.forEach((t, i) => {
+        t.receiptNo = `T-${String(rows.length - i).padStart(4, "0")}`;
+      });
+
+      allTransactions = rows;
+      render();
+    },
+    (err) => {
+      console.error("Transactions load error:", err);
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="5" class="txn-empty">Hindi ma-load ang transactions: ${escapeHtml(err.code || err.message)}</td>
+        </tr>`;
+    }
+  );
+}
+
+if (rangeBtn) {
+  rangeBtn.addEventListener("click", () => {
+    rangeIndex = (rangeIndex + 1) % RANGES.length;
+    rangeBtn.innerHTML = `${RANGES[rangeIndex]} <i class="fa-solid fa-chevron-down"></i>`;
+    render();
+  });
+}
+
+const receiptModal = document.getElementById("receiptModal");
+
+function openReceipt(id) {
+  const t = allTransactions.find((x) => x.id === id);
+  if (!t || !receiptModal) return;
+
+  document.getElementById("modalStoreName").innerText = storeName;
+  document.getElementById("modalReceiptId").innerText = "#" + t.receiptNo;
+  document.getElementById("modalCustomer").innerText = displayCustomer(t);
+  document.getElementById("modalPayment").innerText = isCredit(t) ? "Credit / Utang" : "Cash";
+  document.getElementById("modalDate").innerText = new Date(txnTime(t)).toLocaleString("en-PH");
+  document.getElementById("modalAmount").innerText = peso(t.totalAmount);
+
+  const items = getTxnItems(t);
+  document.getElementById("modalItems").innerHTML = items.length
+    ? items.map((i) => {
+        const qty = Number(i.quantity || 0);
+        const price = Number(i.price || 0);
+        return `
+        <div class="receipt-item" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed #e2e8f0;font-size:12px;">
+          <div class="receipt-item-info" style="display:flex;flex-direction:column;">
+            <strong>${escapeHtml(i.name)}</strong>
+            <small style="color:#64748b;">${qty} x ${peso(price)}</small>
+          </div>
+          <strong>${peso(qty * price)}</strong>
+        </div>`;
+      }).join("")
+    : `<div style="text-align:center;color:#999;padding:6px 0;">Walang item na naka-record.</div>`;
+
+  receiptModal.style.display = "flex";
+}
+
+function closeReceipt() {
+  if (receiptModal) receiptModal.style.display = "none";
+}
+
+const closeReceiptBtn = document.getElementById("closeReceiptBtn");
+const printReceiptBtn = document.getElementById("printReceiptBtn");
+
+if (closeReceiptBtn) closeReceiptBtn.addEventListener("click", closeReceipt);
+if (printReceiptBtn) printReceiptBtn.addEventListener("click", () => window.print());
+if (receiptModal) {
+  receiptModal.addEventListener("click", (e) => {
+    if (e.target === receiptModal) closeReceipt();
+  });
+}
+
+checkAuth(async (user) => {
+  currentUserId = user.uid;
+
+  try {
+    const userDoc = await getDoc(doc(db, "users", currentUserId));
+    if (userDoc.exists()) {
+      const u = userDoc.data();
+      storeName = u.store_name || u.full_name || "My Store";
+    }
+  } catch (err) {
+    console.error("Error fetching profile:", err);
+  }
+
+  loadTransactions();
+});
+
+const exportBtn = document.getElementById("exportBtn");
+const exportModal = document.getElementById("exportModal");
+const closeExportModal = document.getElementById("closeExportModal");
+const cancelExport = document.getElementById("cancelExport");
+
+function openExportModal() {
+  if (exportModal) exportModal.classList.add("show");
+}
+
+function hideExportModal() {
+  if (exportModal) exportModal.classList.remove("show");
+}
+
+if (exportBtn) exportBtn.addEventListener("click", openExportModal);
+if (closeExportModal) closeExportModal.addEventListener("click", hideExportModal);
+if (cancelExport) cancelExport.addEventListener("click", hideExportModal);
+if (exportModal) {
+  exportModal.addEventListener("click", (e) => {
+    if (e.target === exportModal) hideExportModal();
+  });
+}
+
+function getExportData() {
+  return getFiltered().map((t) => ({
+    receipt: t.receiptNo,
+    customer: displayCustomer(t),
+    items: itemsSummary(t),
+    amount: Number(t.totalAmount || 0),
+    payment: isCredit(t) ? "Credit / Utang" : "Cash",
+    date: new Date(txnTime(t)).toLocaleString("en-PH")
+  }));
+}
+
+function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function fileStamp() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+const exportWord = document.getElementById("exportWord");
+if (exportWord) {
+  exportWord.addEventListener("click", () => {
+    const data = getExportData();
+    if (!data.length) {
+      alert("No transaction records available to export.");
+      return;
+    }
+
+    const rows = data.map((item) => `
+      <tr>
+        <td>${escapeHtml(item.receipt)}</td>
+        <td>${escapeHtml(item.customer)}</td>
+        <td>${escapeHtml(item.items)}</td>
+        <td>PHP ${item.amount.toFixed(2)}</td>
+        <td>${escapeHtml(item.payment)}</td>
+        <td>${escapeHtml(item.date)}</td>
+      </tr>`).join("");
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          body { font-family: Arial, sans-serif; padding: 25px; }
+          h1, h2, p { text-align: center; }
+          table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+          th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+          th { background: #164a41; color: white; }
+        </style>
+      </head>
+      <body>
+        <h1>${escapeHtml(storeName)}</h1>
+        <h2>Transaction Report (${RANGES[rangeIndex]})</h2>
+        <p>Generated: ${new Date().toLocaleString()}</p>
+        <table>
+          <thead>
+            <tr><th>Receipt</th><th>Customer</th><th>Items Purchased</th><th>Amount</th><th>Payment</th><th>Date</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <h3>Total Transactions: ${data.length}</h3>
+      </body>
+      </html>`;
+
+    downloadFile(
+      new Blob(["\ufeff", html], { type: "application/msword" }),
+      `SARI_Transactions_${fileStamp()}.doc`
+    );
+    hideExportModal();
+  });
+}
+
+const exportPDF = document.getElementById("exportPDF");
+if (exportPDF) {
+  exportPDF.addEventListener("click", () => {
+    const data = getExportData();
+    if (!data.length) {
+      alert("No transaction records available to export.");
+      return;
+    }
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      alert("PDF library is unavailable. Please check your internet connection.");
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+    pdf.setFontSize(20);
+    pdf.text(storeName, 14, 18);
+    pdf.setFontSize(14);
+    pdf.text(`Transaction Report (${RANGES[rangeIndex]})`, 14, 27);
+    pdf.setFontSize(9);
+    pdf.text(`Generated: ${new Date().toLocaleString()}`, 14, 34);
+
+    pdf.autoTable({
+      startY: 42,
+      head: [["Receipt", "Customer", "Items Purchased", "Amount", "Payment", "Date"]],
+      body: data.map((i) => [
+        i.receipt,
+        i.customer,
+        i.items,
+        `PHP ${i.amount.toFixed(2)}`,
+        i.payment,
+        i.date
+      ]),
+      theme: "grid",
+      headStyles: { fillColor: [22, 74, 65], textColor: [255, 255, 255] },
+      styles: { fontSize: 9, cellPadding: 4 }
+    });
+
+    const finalY = pdf.lastAutoTable.finalY + 10;
+    const totalSales = data.reduce((s, i) => s + i.amount, 0);
+
+    pdf.setFontSize(11);
+    pdf.text(`Total Transactions: ${data.length}`, 14, finalY);
+    pdf.text(`Total Sales: PHP ${totalSales.toFixed(2)}`, 14, finalY + 7);
+
+    pdf.save(`SARI_Transactions_${fileStamp()}.pdf`);
+    hideExportModal();
+  });
+}
+
+const exportExcel = document.getElementById("exportExcel");
+if (exportExcel) {
+  exportExcel.addEventListener("click", () => {
+    const data = getExportData();
+    if (!data.length) {
+      alert("No transaction records available to export.");
+      return;
+    }
+    if (!window.XLSX) {
+      alert("Excel library is unavailable. Please check your internet connection.");
+      return;
+    }
+
+    const sheetData = [
+      ["Receipt", "Customer", "Items Purchased", "Amount (PHP)", "Payment Method", "Date"],
+      ...data.map((i) => [i.receipt, i.customer, i.items, i.amount, i.payment, i.date])
+    ];
+
+    const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+    worksheet["!cols"] = [{ wch: 15 }, { wch: 22 }, { wch: 35 }, { wch: 18 }, { wch: 20 }, { wch: 25 }];
+
+    const totalSales = data.reduce((s, i) => s + i.amount, 0);
+    XLSX.utils.sheet_add_aoa(
+      worksheet,
+      [[], ["Total Transactions", data.length], ["Total Sales (PHP)", totalSales]],
+      { origin: -1 }
+    );
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Transactions");
+    XLSX.writeFile(workbook, `SARI_Transactions_${fileStamp()}.xlsx`);
+    hideExportModal();
+  });
 }

@@ -3,9 +3,6 @@ import {
   collection,
   query,
   where,
-  getDocs,
-  getDoc,
-  doc,
   onSnapshot,
   updateDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -22,8 +19,23 @@ let directNotificationsData = [];
 
 const container = document.getElementById("notificationsContainer");
 const summary = document.getElementById("notificationSummary");
-const storeName = document.getElementById("topbarStoreName");
-const avatar = document.getElementById("topbarAvatarContainer") || document.getElementById("avatarContainer");
+const panel = document.getElementById("notifPanel");
+
+let panelOpen = !panel;
+let isMarking = false;
+
+if (panel) {
+  new MutationObserver(() => {
+    const isOpen = panel.classList.contains("open");
+    if (isOpen && !panelOpen) {
+      panelOpen = true;
+      markUnreadAsRead();
+    } else if (!isOpen && panelOpen) {
+      panelOpen = false;
+      updateBadge();
+    }
+  }).observe(panel, { attributes: true, attributeFilter: ["class"] });
+}
 
 function showMessage(message, type = "normal") {
   if (!container) return;
@@ -48,151 +60,21 @@ function showMessage(message, type = "normal") {
   `;
 }
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, (user) => {
   if (!user) {
     showMessage("Please log in first.", "error");
-    if (storeName) {
-      storeName.innerText = "Not Logged In";
-      storeName.style.color = "#ffffff";
-    }
     return;
   }
 
   currentUserId = user.uid;
 
   try {
-    await loadUserProfile();
-    await loadAllNotifications();
     startRealtimeListeners();
   } catch (error) {
     console.error("Notification system error:", error);
     showMessage("Unable to load notifications. Check the browser console.", "error");
   }
 });
-
-async function loadUserProfile() {
-  if (storeName) {
-    storeName.style.color = "#ffffff";
-    storeName.style.fontWeight = "700";
-  }
-
-  try {
-    const savedStoreName = localStorage.getItem("customStoreName");
-    const savedImage = localStorage.getItem("userProfileImage");
-
-    const userRef = doc(db, "users", currentUserId);
-    const userSnap = await getDoc(userRef);
-
-    let nameToDisplay = savedStoreName || "My Store";
-    let profileImg = savedImage || null;
-
-    if (userSnap.exists()) {
-      const data = userSnap.data();
-      nameToDisplay = savedStoreName || data.store_name || data.full_name || "My Store";
-      if (!profileImg && data.profile_image) {
-        profileImg = data.profile_image;
-      }
-    }
-
-    if (storeName) {
-      storeName.innerText = nameToDisplay;
-    }
-
-    if (avatar) {
-      avatar.style.width = "32px";
-      avatar.style.height = "32px";
-      avatar.style.borderRadius = "50%";
-      avatar.style.display = "flex";
-      avatar.style.alignItems = "center";
-      avatar.style.justifyContent = "center";
-      avatar.style.backgroundColor = "#ffffff";
-      avatar.style.color = "#1b382b";
-      avatar.style.fontWeight = "700";
-      avatar.style.fontSize = "0.9rem";
-      avatar.style.overflow = "hidden";
-
-      if (profileImg) {
-        avatar.innerHTML = `<img src="${escapeHtml(profileImg)}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" alt="Avatar">`;
-      } else {
-        const initialLetter = nameToDisplay.charAt(0).toUpperCase();
-        avatar.innerText = initialLetter;
-      }
-    }
-  } catch (error) {
-    console.error("Profile error:", error);
-    if (storeName) storeName.innerText = "My Store";
-  }
-}
-
-async function loadAllNotifications() {
-  const userProductsQuery = collection(db, "users", currentUserId, "inventory");
-  const rootProductsQuery = query(collection(db, "products"), where("userId", "==", currentUserId));
-
-  const userTransactionsQuery = collection(db, "users", currentUserId, "transactions");
-  const rootTransactionsQuery = query(collection(db, "transactions"), where("userId", "==", currentUserId));
-
-  const userCreditsQuery = collection(db, "users", currentUserId, "credits");
-  const rootCreditsQuery = query(collection(db, "credits"), where("userId", "==", currentUserId));
-
-  const userNotifsQuery = collection(db, "users", currentUserId, "notifications");
-  const rootNotifsQuery = query(collection(db, "notifications"), where("userId", "==", currentUserId));
-
-  const [
-    uProdSnap, rProdSnap,
-    uTxnSnap, rTxnSnap,
-    uCredSnap, rCredSnap,
-    uNotifSnap, rNotifSnap
-  ] = await Promise.all([
-    getDocs(userProductsQuery).catch(() => ({ docs: [] })),
-    getDocs(rootProductsQuery).catch(() => ({ docs: [] })),
-    getDocs(userTransactionsQuery).catch(() => ({ docs: [] })),
-    getDocs(rootTransactionsQuery).catch(() => ({ docs: [] })),
-    getDocs(userCreditsQuery).catch(() => ({ docs: [] })),
-    getDocs(rootCreditsQuery).catch(() => ({ docs: [] })),
-    getDocs(userNotifsQuery).catch(() => ({ docs: [] })),
-    getDocs(rootNotifsQuery).catch(() => ({ docs: [] }))
-  ]);
-
-  const prodMap = new Map();
-  [...rProdSnap.docs, ...uProdSnap.docs].forEach(docSnap => {
-    prodMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
-  });
-  productsData = Array.from(prodMap.values());
-
-  const txnMap = new Map();
-  [...rTxnSnap.docs, ...uTxnSnap.docs].forEach(docSnap => {
-    txnMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
-  });
-  transactionsData = Array.from(txnMap.values());
-
-  const credMap = new Map();
-  [...rCredSnap.docs, ...uCredSnap.docs].forEach(docSnap => {
-    credMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
-  });
-  creditsData = Array.from(credMap.values());
-
-  const notifMap = new Map();
-  const unreadNotifRefs = [];
-
-  [...rNotifSnap.docs, ...uNotifSnap.docs].forEach(docSnap => {
-    const data = docSnap.data();
-    const isSub = docSnap.ref.path.includes(`/users/${currentUserId}/`);
-    notifMap.set(docSnap.id, { id: docSnap.id, isSubcollection: isSub, ...data });
-
-    if (data.isRead !== true) {
-      unreadNotifRefs.push({ ref: docSnap.ref });
-    }
-  });
-  directNotificationsData = Array.from(notifMap.values());
-
-  renderAll();
-
-  if (unreadNotifRefs.length > 0) {
-    await markNotificationsAsReadRefs(unreadNotifRefs);
-  } else {
-    clearNotifBadge();
-  }
-}
 
 function startRealtimeListeners() {
   const userProductsRef = collection(db, "users", currentUserId, "inventory");
@@ -224,92 +106,86 @@ function startRealtimeListeners() {
     creditsData = Array.from(cMap.values());
 
     const nMap = new Map();
-    const unreadRefs = [];
-    [...rNotifs, ...uNotifs].forEach(n => {
-      nMap.set(n.id, n);
-      if (n.isRead !== true && n.docRef) {
-        unreadRefs.push({ ref: n.docRef });
-      }
-    });
+    [...rNotifs, ...uNotifs].forEach(n => nMap.set(n.id, n));
     directNotificationsData = Array.from(nMap.values());
 
     renderAll();
+    updateBadge();
 
-    if (unreadRefs.length > 0) {
-      markNotificationsAsReadRefs(unreadRefs);
-    } else {
-      clearNotifBadge();
+    if (panelOpen) {
+      markUnreadAsRead();
     }
   };
 
-  onSnapshot(userProductsRef, snap => {
-    uProds = [];
-    snap.forEach(d => uProds.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
+  const listen = (ref, setter, withRef = false) => {
+    onSnapshot(
+      ref,
+      (snap) => {
+        const items = [];
+        snap.forEach(d => {
+          items.push(withRef ? { id: d.id, docRef: d.ref, ...d.data() } : { id: d.id, ...d.data() });
+        });
+        setter(items);
+        updateAndRender();
+      },
+      (error) => {
+        console.error("Notification listener error:", error);
+        updateAndRender();
+      }
+    );
+  };
 
-  onSnapshot(rootProductsRef, snap => {
-    rProds = [];
-    snap.forEach(d => rProds.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(userTransactionsRef, snap => {
-    uTxns = [];
-    snap.forEach(d => uTxns.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(rootTransactionsRef, snap => {
-    rTxns = [];
-    snap.forEach(d => rTxns.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(userCreditsRef, snap => {
-    uCreds = [];
-    snap.forEach(d => uCreds.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(rootCreditsRef, snap => {
-    rCreds = [];
-    snap.forEach(d => rCreds.push({ id: d.id, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(userNotifsRef, snap => {
-    uNotifs = [];
-    snap.forEach(d => uNotifs.push({ id: d.id, docRef: d.ref, ...d.data() }));
-    updateAndRender();
-  });
-
-  onSnapshot(rootNotifsRef, snap => {
-    rNotifs = [];
-    snap.forEach(d => rNotifs.push({ id: d.id, docRef: d.ref, ...d.data() }));
-    updateAndRender();
-  });
+  listen(userProductsRef, (items) => { uProds = items; });
+  listen(rootProductsRef, (items) => { rProds = items; });
+  listen(userTransactionsRef, (items) => { uTxns = items; });
+  listen(rootTransactionsRef, (items) => { rTxns = items; });
+  listen(userCreditsRef, (items) => { uCreds = items; });
+  listen(rootCreditsRef, (items) => { rCreds = items; });
+  listen(userNotifsRef, (items) => { uNotifs = items; }, true);
+  listen(rootNotifsRef, (items) => { rNotifs = items; }, true);
 }
 
-async function markNotificationsAsReadRefs(notifRefList) {
-  const results = await Promise.allSettled(
-    notifRefList.map((item) => updateDoc(item.ref, { isRead: true, read: true }))
-  );
+function getUnreadRefs() {
+  return directNotificationsData
+    .filter(n => n.isRead !== true && n.docRef)
+    .map(n => ({ ref: n.docRef }));
+}
 
-  const failed = results.filter((r) => r.status === "rejected");
-  if (failed.length > 0) {
-    console.error("Hindi na-mark as read:", failed.map((f) => f.reason));
+async function markUnreadAsRead() {
+  if (isMarking) return;
+
+  const refs = getUnreadRefs();
+  if (refs.length === 0) {
+    updateBadge();
+    return;
   }
 
-  clearNotifBadge();
+  isMarking = true;
+
+  try {
+    const results = await Promise.allSettled(
+      refs.map((item) => updateDoc(item.ref, { isRead: true, read: true }))
+    );
+
+    const failed = results.filter((r) => r.status === "rejected");
+    if (failed.length > 0) {
+      console.error("Hindi na-mark as read:", failed.map((f) => f.reason));
+    }
+  } finally {
+    isMarking = false;
+  }
+
+  updateBadge();
 }
 
-function clearNotifBadge() {
+function updateBadge() {
   const badgeEl = document.getElementById("notifBadge");
-  if (badgeEl) {
-    badgeEl.innerText = "0";
-    badgeEl.style.display = "none";
-  }
+  if (!badgeEl) return;
+
+  const count = panelOpen ? 0 : getUnreadRefs().length;
+
+  badgeEl.innerText = count > 99 ? "99+" : String(count);
+  badgeEl.style.display = count > 0 ? "flex" : "none";
 }
 
 function renderAll() {

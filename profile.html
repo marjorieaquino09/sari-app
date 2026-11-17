@@ -8,25 +8,6 @@
   <link rel="stylesheet" href="css/extra.css?v=13.0">
   <link rel="stylesheet" href="css/profile.css?v=1.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <style>
-.sidebar-nav li.active,
-.sidebar-nav li.active a,
-.sidebar-nav .sidebar-link.active,
-.sidebar-link.active,
-a.sidebar-link[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border-radius: 12px !important;
-}
-
-.sidebar-nav li.active .sidebar-icon,
-.sidebar-link.active .sidebar-icon {
-    background-color: #9dc88d !important;
-    color: #4d774e !important;
-}
-  </style>
 </head>
 <body class="app-page profile-page">
 
@@ -41,45 +22,47 @@ a.sidebar-link[aria-current="page"] {
       </div>
 
       <nav class="sidebar-nav">
-        <a href="homepage.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-house"></i></span>
-          <span class="sidebar-label">Home</span>
-        </a>
 
-        <a href="inventory.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-box"></i></span>
-          <span class="sidebar-label">Inventory</span>
-        </a>
+      <a href="dashboard.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
+        <span class="sidebar-label">Dashboard</span>
+      </a>
 
-        <a href="checkout.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-cash-register"></i></span>
-          <span class="sidebar-label">Checkout</span>
-        </a>
+      <a href="homepage.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-house"></i></span>
+        <span class="sidebar-label">Home</span>
+      </a>
 
-        <a href="dashboard.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
-          <span class="sidebar-label">Dashboard</span>
-        </a>
+      <a href="inventory.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-box"></i></span>
+        <span class="sidebar-label">Inventory</span>
+      </a>
 
-        <a href="credit-ledger.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-money-check-dollar"></i></span>
-          <span class="sidebar-label">Credit Ledger</span>
-        </a>
+      <a href="checkout.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-cash-register"></i></span>
+        <span class="sidebar-label">Checkout</span>
+      </a>
 
-        <a href="transactions.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-receipt"></i></span>
-          <span class="sidebar-label">Transactions</span>
-        </a>
+      <a href="credit-ledger.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-money-check-dollar"></i></span>
+        <span class="sidebar-label">Credit Ledger</span>
+      </a>
 
-        <a href="profile.html" class="sidebar-link" aria-current="page">
-          <span class="sidebar-icon"><i class="fa-solid fa-user"></i></span>
-          <span class="sidebar-label">Profile &amp; Settings</span>
-        </a>
-      </nav>
+      <a href="transactions.html" class="sidebar-link active" aria-current="page">
+        <span class="sidebar-icon"><i class="fa-solid fa-receipt"></i></span>
+        <span class="sidebar-label">Transactions</span>
+      </a>
+
+      <a href="profile.html" class="sidebar-link">
+        <span class="sidebar-icon"><i class="fa-solid fa-user"></i></span>
+        <span class="sidebar-label">Profile &amp; Settings</span>
+      </a>
+
+    </nav>
 
       <div class="sidebar-spacer"></div>
 
-      <button id="logoutBtn" class="sidebar-logout" style="background:none; border:none; cursor:pointer; width:100%; text-align:left; color:inherit;">
+      <button id="logoutBtn" class="sidebar-logout logout-btn-reset" type="button">
         <span class="sidebar-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
         <span class="sidebar-label">Log Out</span>
       </button>
@@ -294,6 +277,7 @@ a.sidebar-link[aria-current="page"] {
 
   <div class="pf-toast" id="pfToast" role="status" aria-live="polite"></div>
 
+  <script src="js/script.js?v=14.0" type="module"></script>
   <script type="module" src="js/profile.js"></script>
 </body>
 </html>

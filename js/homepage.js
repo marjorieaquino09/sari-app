@@ -12,15 +12,15 @@ import {
 
 import { initializeDefaultProducts } from "./init-products.js";
 
+const LOW_STOCK_THRESHOLD = 10;
+
 let currentUserId = null;
 let selectedCategory = "";
 let searchQuery = "";
 let rawUserInventory = [];
-let rawCatalogProducts = [];
 let mergedProducts = [];
 
 let unsubscribeUserInventory = null;
-let unsubscribeCatalog = null;
 
 onAuthStateChanged(auth, async (user) => {
   const isAuthPage = window.location.pathname.endsWith("login.html") ||
@@ -103,118 +103,58 @@ async function loadTopbarUserData(user) {
 
 function loadProductsRealtime() {
   if (unsubscribeUserInventory) unsubscribeUserInventory();
-  if (unsubscribeCatalog) unsubscribeCatalog();
 
   const userInvRef = collection(db, "users", currentUserId, "inventory");
   unsubscribeUserInventory = onSnapshot(userInvRef, (querySnapshot) => {
     rawUserInventory = [];
     querySnapshot.forEach((docSnap) => {
-      const data = docSnap.data();
-      if (data.hidden !== true) {
-        rawUserInventory.push({ id: docSnap.id, ...data });
-      }
+      rawUserInventory.push({ id: docSnap.id, ...docSnap.data() });
     });
     combineAndRenderProducts();
   }, (error) => {
     console.error("Error fetching user inventory:", error);
   });
-
-  const catalogRef = collection(db, "products");
-  unsubscribeCatalog = onSnapshot(catalogRef, (querySnapshot) => {
-    rawCatalogProducts = [];
-    querySnapshot.forEach((docSnap) => {
-      rawCatalogProducts.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    combineAndRenderProducts();
-  }, (error) => {
-    console.error("Error fetching catalog products:", error);
-  });
 }
 
-const SIZE_RE = /\b\d+(?:\.\d+)?\s?(?:ml|l|g|kg|oz|pcs|pc)\b/g;
-const STOP_WORDS = new Set(["sachet", "pack", "pc", "pcs", "piece", "and", "the", "of"]);
-
-function hasBarcode(item) {
-  const bc = String(item.barcode || "").trim();
-  return bc !== "" && bc.toUpperCase() !== "N/A";
+function stockRank(stock) {
+  if (stock <= 0) return 0;
+  if (stock <= LOW_STOCK_THRESHOLD) return 1;
+  return 2;
 }
 
-function nameInfo(item) {
-  const raw = String(item.name || "").toLowerCase().replace(/['’`]/g, "");
-  const sizes = (raw.match(SIZE_RE) || []).map((s) => s.replace(/\s/g, ""));
-  const words = raw
-    .replace(SIZE_RE, " ")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim()
-    .split(" ")
-    .filter((w) => w && !STOP_WORDS.has(w))
-    .map((w) => (w.length > 4 ? w.replace(/ing$/, "") : w));
-  return { sizes, words, compact: words.join("") };
-}
+function compareProducts(a, b) {
+  const stockA = Number(a.stock || 0);
+  const stockB = Number(b.stock || 0);
+  const rankA = stockRank(stockA);
+  const rankB = stockRank(stockB);
 
-function isSameProduct(a, b) {
-  const aHas = hasBarcode(a);
-  const bHas = hasBarcode(b);
+  if (rankA !== rankB) return rankA - rankB;
+  if (rankA === 1 && stockA !== stockB) return stockA - stockB;
 
-  if (aHas && bHas) {
-    return String(a.barcode).trim() === String(b.barcode).trim();
-  }
-
-  const x = nameInfo(a);
-  const y = nameInfo(b);
-  if (!x.compact || !y.compact) return false;
-
-  if (x.sizes.length && y.sizes.length && x.sizes.join() !== y.sizes.join()) {
-    return false;
-  }
-
-  if (x.compact === y.compact) return true;
-
-  const [small, large] = x.words.length <= y.words.length ? [x, y] : [y, x];
-  return (
-    small.words.length >= 2 &&
-    large.words.length - small.words.length <= 1 &&
-    small.words.every((w) => large.words.includes(w))
-  );
+  return (a.name || "").localeCompare(b.name || "");
 }
 
 function combineAndRenderProducts() {
-  const allItems = [...rawUserInventory, ...rawCatalogProducts].sort((a, b) => {
-    const diff = Number(hasBarcode(b)) - Number(hasBarcode(a));
-    if (diff !== 0) return diff;
-    return Number(b.stock ?? b.stock_quantity ?? 0) - Number(a.stock ?? a.stock_quantity ?? 0);
-  });
-
-  const groups = [];
-
-  allItems.forEach((item) => {
-    const stock = Number(item.stock ?? item.stock_quantity ?? 0);
-    const price = Number(item.price || 0);
-    const image = item.imageUrl || item.image || "default.jpg";
-
-    const group = groups.find((g) => isSameProduct(g, item));
-
-    if (!group) {
-      groups.push({ ...item, stock, price, image });
-      return;
-    }
-
-    group.stock = Math.max(Number(group.stock || 0), stock);
-    if (!(Number(group.price) > 0)) group.price = price;
-    if (!hasBarcode(group) && hasBarcode(item)) group.barcode = item.barcode;
-    if (!group.image || group.image === "default.jpg") group.image = image;
-  });
-
-  mergedProducts = groups.map((p) => ({
+  mergedProducts = rawUserInventory.map((p) => ({
     ...p,
-    stock: Number(p.stock || 0),
+    stock: Number(p.stock ?? p.stock_quantity ?? 0),
     price: Number(p.price || 0),
     image: p.imageUrl || p.image || "default.jpg"
   }));
 
-  mergedProducts.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  mergedProducts.sort(compareProducts);
 
   renderProducts();
+}
+
+function getStockStatus(stock) {
+  if (stock <= 0) {
+    return { key: "out", label: "Out of Stock" };
+  }
+  if (stock <= LOW_STOCK_THRESHOLD) {
+    return { key: "low", label: "Low Stock" };
+  }
+  return { key: "in", label: "In Stock" };
 }
 
 function renderProducts() {
@@ -225,17 +165,18 @@ function renderProducts() {
     const matchCategory = !selectedCategory || selectedCategory === "All" || p.category === selectedCategory;
     const matchSearch = !searchQuery ||
       (p.name && p.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.barcode && p.barcode.toLowerCase().includes(searchQuery.toLowerCase()));
+      (p.barcode && String(p.barcode).toLowerCase().includes(searchQuery.toLowerCase()));
     return matchCategory && matchSearch;
   });
 
   if (filtered.length === 0) {
-    productGrid.innerHTML = `<p style="color: #ffffff; grid-column: 1 / -1; text-align: center; padding: 40px;">Wala pang nahanap na produkto.</p>`;
+    productGrid.innerHTML = `<p class="empty-products">Wala pang nahanap na produkto.</p>`;
     return;
   }
 
   productGrid.innerHTML = filtered.map((p) => {
     const stock = Number(p.stock || 0);
+    const status = getStockStatus(stock);
 
     let imgSource = "uploads/default.jpg";
     if (p.image) {
@@ -249,7 +190,7 @@ function renderProducts() {
     }
 
     return `
-      <div class="product-card">
+      <div class="product-card stock-${status.key}">
         <div class="product-card-img-wrap">
           <img src="${imgSource}" alt="${p.name || 'Product'}" onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=SARI';">
         </div>
@@ -260,14 +201,10 @@ function renderProducts() {
           <div class="product-price">₱${Number(p.price || 0).toFixed(2)}</div>
         </div>
         <div class="product-bottom-row">
-          <span class="product-stock" style="color: ${stock > 0 ? '#059669' : '#d1544a'};">
-            Stock: ${stock}
+          <span class="stock-badge stock-badge-${status.key}">
+            <span class="stock-dot"></span>${status.label}
           </span>
-          ${
-            stock === 0
-              ? `<span style="font-size: 0.62rem; color: #94a3b8; font-weight: 700;">Out of Stock</span>`
-              : ``
-          }
+          <span class="product-stock stock-count-${status.key}">${stock} pcs</span>
         </div>
       </div>
     `;

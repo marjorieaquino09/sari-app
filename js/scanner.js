@@ -5,19 +5,10 @@
 let html5QrCode = null;
 let starting = false;
 
+// Grocery barcodes lang ang kailangan. Mas kaunting formats = mas mabilis at mas tama ang decode.
 function supportedFormats() {
   const F = Html5QrcodeSupportedFormats;
-  return [
-    F.EAN_13,
-    F.EAN_8,
-    F.UPC_A,
-    F.UPC_E,
-    F.CODE_128,
-    F.CODE_39,
-    F.CODE_93,
-    F.ITF,
-    F.CODABAR
-  ];
+  return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128];
 }
 
 // Tanggalin ang spaces at leading zeros para magtugma ang UPC-A (12 digits)
@@ -92,7 +83,7 @@ export async function startBarcodeScanner({
     });
 
     const scanConfig = {
-      fps: 10,
+      fps: 15,
       // Malawak na scan area, sumusunod sa laki ng video
       qrbox: (viewWidth, viewHeight) => ({
         width: Math.floor(viewWidth * 0.9),
@@ -116,6 +107,8 @@ export async function startBarcodeScanner({
         if (handled) return;
         handled = true;
 
+        console.log("Scanner decoded:", decodedText);
+
         if (navigator.vibrate) navigator.vibrate(80);
         const code = String(decodedText || "").trim();
 
@@ -129,6 +122,8 @@ export async function startBarcodeScanner({
       },
       () => {} // walang barcode sa frame, huwag mag-ingay
     );
+
+    console.log("Scanner started, camera:", cameraId);
   } catch (err) {
     console.error("Scanner error:", err);
     await stopBarcodeScanner(readerId);

@@ -5,275 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SARI - Credit Ledger</title>
 
-  <link rel="stylesheet" href="css/dashboard.css?v=20.0">
-  <link rel="stylesheet" href="css/inventory.css?v=20.0">
-  <link rel="stylesheet" href="css/extra.css?v=20.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=28.0">
+  <link rel="stylesheet" href="css/inventory.css?v=28.0">
+  <link rel="stylesheet" href="css/extra.css?v=28.0">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css?v=20.0">
-
-  <style>
-    .ledger-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .search-box.ledger-search-box {
-      flex: 1;
-      max-width: 500px;
-      height: 48px;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border-radius: 28px;
-      background: #ffffff;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-    }
-
-    .search-box.ledger-search-box input {
-      border: none;
-      outline: none;
-      width: 100%;
-      font-size: 14px;
-      color: #102a24;
-    }
-
-    .btn-add-credit {
-      background: #164a41;
-      color: #ffffff;
-      border: none;
-      padding: 0 22px;
-      height: 48px;
-      border-radius: 24px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-add-credit:hover {
-      background: #103b34;
-      transform: translateY(-1px);
-    }
-
-    .ledger-grid-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 320px;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .ledger-table-card {
-      background: #ffffff;
-      border-radius: 18px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-      padding: 20px;
-      overflow-x: auto;
-    }
-
-    .ledger-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    .ledger-table thead th {
-      padding: 14px 10px;
-      border-bottom: 1px solid #f1f5f9;
-      color: #64748b;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-    }
-
-    .ledger-table tbody tr {
-      height: 56px;
-      border-bottom: 1px solid #f8fafc;
-    }
-
-    .ledger-table td {
-      padding: 10px;
-      font-size: 13px;
-      vertical-align: middle;
-      color: #102a24;
-    }
-
-    .ledger-sidebar-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .ledger-stat-card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 18px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-    }
-
-    .ledger-stat-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .ledger-stat-icon.purple { background: #f3e8ff; color: #a855f7; }
-    .ledger-stat-icon.red { background: #fee2e2; color: #dc2626; }
-    .ledger-stat-icon.green { background: #dcfce7; color: #16a34a; }
-
-    .ledger-stat-text .label {
-      font-size: 10px;
-      font-weight: 800;
-      color: #64748b;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-
-    .ledger-stat-text .value {
-      font-size: 20px;
-      font-weight: 900;
-      color: #102a24;
-    }
-
-    /* MODAL STYLES */
-    .modal-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-card {
-      background: #ffffff;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 900;
-      color: #102a24;
-    }
-
-    .modal-close-btn {
-      background: transparent;
-      border: none;
-      font-size: 18px;
-      color: #64748b;
-      cursor: pointer;
-      transition: color 0.2s ease, transform 0.15s ease;
-    }
-
-    .modal-close-btn:hover {
-      color: #ef4444;
-      transform: scale(1.1);
-    }
-
-    .modal-form-group {
-      margin-bottom: 14px;
-    }
-
-    .modal-form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 800;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-
-    .modal-form-input {
-      width: 100%;
-      height: 40px;
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      outline: none;
-      font-size: 13px;
-      color: #102a24;
-      transition: border-color 0.2s ease;
-    }
-
-    .modal-form-input:focus {
-      border-color: #164a41;
-      box-shadow: 0 0 0 3px rgba(22, 74, 65, 0.1);
-    }
-
-    .modal-submit-btn {
-      width: 100%;
-      height: 42px;
-      margin-top: 10px;
-      background: #164a41;
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-
-    .modal-submit-btn:hover {
-      background: #103b34;
-    }
-
-    .sidebar-nav li.active,
-.sidebar-nav li.active a,
-.sidebar-nav .sidebar-link.active,
-.sidebar-link.active,
-a.sidebar-link[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border-radius: 12px !important;
-}
-  </style>
+  <link rel="stylesheet" href="css/style.css?v=28.0">
 </head>
 <body class="app-page">
 
   <div class="app-shell">
 
-    
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
         <a href="homepage.html" class="sidebar-logo">
@@ -283,6 +24,11 @@ a.sidebar-link[aria-current="page"] {
       </div>
 
       <nav class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link">
+          <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
+          <span class="sidebar-label">Dashboard</span>
+        </a>
+
         <a href="homepage.html" class="sidebar-link">
           <span class="sidebar-icon"><i class="fa-solid fa-house"></i></span>
           <span class="sidebar-label">Home</span>
@@ -298,12 +44,7 @@ a.sidebar-link[aria-current="page"] {
           <span class="sidebar-label">Checkout</span>
         </a>
 
-        <a href="dashboard.html" class="sidebar-link">
-          <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
-          <span class="sidebar-label">Dashboard</span>
-        </a>
-
-        <a href="credit-ledger.html" class="sidebar-link" aria-current="page">
+        <a href="credit-ledger.html" class="sidebar-link active" aria-current="page">
           <span class="sidebar-icon"><i class="fa-solid fa-money-check-dollar"></i></span>
           <span class="sidebar-label">Credit Ledger</span>
         </a>
@@ -321,69 +62,79 @@ a.sidebar-link[aria-current="page"] {
 
       <div class="sidebar-spacer"></div>
 
-      <button
-        id="logoutBtn"
-        class="sidebar-logout"
-        type="button"
-        style="background:none; border:none; cursor:pointer; width:100%; text-align:left; color:inherit;"
-      >
+      <button id="logoutBtn" class="sidebar-logout logout-btn-reset" type="button">
         <span class="sidebar-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
         <span class="sidebar-label">Log Out</span>
       </button>
     </aside>
 
-   
     <main class="main-content">
 
-  
       <div class="topbar-row">
         <div class="topbar">
-          <div class="topbar-left"></div>
+          <div class="topbar-left">
+            <h1 class="topbar-title">Credit Ledger</h1>
+          </div>
 
-          <div style="display:flex; align-items:center; gap:15px;">
-            <a
-              href="notifications.html"
-              id="notificationBtn"
-              style="position:relative; background:rgba(255,255,255,0.1); color:#fff; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; text-decoration:none;"
-              title="Notifications"
-              aria-label="Notifications"
-            >
-              <i class="fa-solid fa-bell" style="font-size:1rem;"></i>
-              <span
-                id="notifBadge"
-                style="display:none; position:absolute; top:-2px; right:-2px; background:#ef4444; color:#ffffff; font-size:10px; font-weight:800; padding:2px 5px; border-radius:10px; border:2px solid #111d17; min-width:18px; text-align:center;"
-              >0</span>
-            </a>
+          <div class="topbar-right">
+            <button type="button" id="notificationBtn" class="topbar-notif-btn" title="Notifications" aria-label="Notifications" aria-expanded="false" aria-controls="notifPanel">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notifBadge" style="display:none;">0</span>
+            </button>
 
-            <a
-              class="topbar-store"
-              id="profileBtn"
-              href="profile.html"
-              style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:10px;"
-            >
+            <a class="topbar-store topbar-profile-link" id="profileBtn" href="profile.html">
               <span class="topbar-avatar" id="avatarContainer"></span>
               <span id="topbarStoreName">Loading...</span>
+              <i class="fa-solid fa-chevron-down topbar-chevron"></i>
             </a>
           </div>
         </div>
       </div>
 
-      
-      <div class="ledger-header-row">
-        <div class="search-box ledger-search-box">
-          <i class="fa-solid fa-magnifying-glass" style="color:#94a3b8;"></i>
-          <input type="text" id="searchCustomerInput" placeholder="Search customer name or phone...">
+      <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications and stock status">
+        <div class="notif-panel-header">
+          <div class="notif-header-icon">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div>
+            <h2>Stock Status &amp; Alerts</h2>
+            <p>Inventory, transactions, and credit notifications.</p>
+          </div>
+          <button type="button" id="closeNotifPanel" class="notif-panel-close" aria-label="Close notifications">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
         </div>
 
+        <div id="notificationSummary" class="notif-summary"></div>
+
+        <div class="notif-panel-body">
+          <div id="notificationsContainer">
+            <div class="notif-loading">
+              <i class="fa-solid fa-spinner fa-spin" style="font-size:22px; color:#9DC88D; margin-bottom:10px;"></i>
+              <br>
+              Connecting to SARI database...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <form class="topbar-search-form" onsubmit="return false;">
+          <input type="text" id="searchCustomerInput" placeholder="Search customer name or phone..." autocomplete="off">
+          <button type="button" class="topbar-search-btn" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+      </div>
+
+      <div class="ledger-header-row">
         <button type="button" id="openAddModalBtn" class="btn-add-credit">
           <i class="fa-solid fa-plus"></i> Add Credit Record
         </button>
       </div>
 
-     
-      <div class="ledger-grid-layout">
+      <section class="ledger-grid-layout">
 
-     
         <div class="ledger-table-card">
           <table class="ledger-table">
             <thead>
@@ -394,33 +145,28 @@ a.sidebar-link[aria-current="page"] {
                 <th>Credit Limit</th>
                 <th>Date</th>
                 <th>Status</th>
-                <th style="text-align: center;">Actions</th>
+                <th class="text-center">Actions</th>
               </tr>
             </thead>
             <tbody id="ledgerTableBody">
               <tr>
-                <td colspan="7" style="text-align:center; color:#94a3b8; padding:30px;">
-                  Naglo-load ng utang records...
-                </td>
+                <td colspan="7" class="ledger-table-loading">Loading credit records...</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-       
         <div class="ledger-sidebar-cards">
 
-          <div class="ledger-stat-card" style="flex-direction: column; align-items: center; text-align: center;">
+          <div class="ledger-stat-card ledger-stat-highlight">
             <div class="ledger-stat-text">
               <div class="label">Total Owed This Month</div>
-              <div class="value" id="statTotalOwed" style="font-size: 24px; margin-top: 4px;">₱0.00</div>
+              <div class="value ledger-stat-main-val" id="statTotalOwed">₱0.00</div>
             </div>
           </div>
 
           <div class="ledger-stat-card">
-            <span class="ledger-stat-icon purple">
-              <i class="fa-solid fa-users"></i>
-            </span>
+            <div class="ledger-stat-icon purple"><i class="fa-solid fa-users"></i></div>
             <div class="ledger-stat-text">
               <div class="label">Customers on Credit</div>
               <div class="value" id="statCustomerCount">0</div>
@@ -428,9 +174,7 @@ a.sidebar-link[aria-current="page"] {
           </div>
 
           <div class="ledger-stat-card">
-            <span class="ledger-stat-icon red">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-            </span>
+            <div class="ledger-stat-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
             <div class="ledger-stat-text">
               <div class="label">Overdue Accounts</div>
               <div class="value" id="statOverdueCount">0</div>
@@ -438,9 +182,7 @@ a.sidebar-link[aria-current="page"] {
           </div>
 
           <div class="ledger-stat-card">
-            <span class="ledger-stat-icon green">
-              <i class="fa-solid fa-hand-holding-dollar"></i>
-            </span>
+            <div class="ledger-stat-icon green"><i class="fa-solid fa-hand-holding-dollar"></i></div>
             <div class="ledger-stat-text">
               <div class="label">Collected This Month</div>
               <div class="value" id="statCollectedThisMonth">₱0.00</div>
@@ -449,38 +191,40 @@ a.sidebar-link[aria-current="page"] {
 
         </div>
 
-      </div>
+      </section>
 
     </main>
   </div>
 
-  
-  <div id="addCreditModal" class="modal-overlay">
+  <!-- ADD CREDIT MODAL -->
+  <div class="modal-overlay" id="addCreditModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 class="modal-title">Add New Credit Record</h3>
-        <button type="button" id="closeAddModalBtn" class="modal-close-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+        <h2 class="modal-title">Add Credit Record</h2>
+        <button type="button" id="closeAddModalBtn" class="modal-close-btn" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
 
       <form id="addCreditForm">
         <div class="modal-form-group">
           <label class="modal-form-label" for="newCustomerName">Customer Name</label>
-          <input type="text" id="newCustomerName" placeholder="e.g. Maria Santos" required class="modal-form-input">
+          <input type="text" id="newCustomerName" class="modal-form-input" placeholder="e.g. Juan Dela Cruz" required>
         </div>
 
         <div class="modal-form-group">
           <label class="modal-form-label" for="newCustomerPhone">Phone Number (Optional)</label>
-          <input type="text" id="newCustomerPhone" placeholder="e.g. 09123456789" class="modal-form-input">
+          <input type="text" id="newCustomerPhone" class="modal-form-input" placeholder="e.g. 09123456789">
         </div>
 
         <div class="modal-form-group">
           <label class="modal-form-label" for="newCreditAmount">Credit Amount (₱)</label>
-          <input type="number" step="0.01" id="newCreditAmount" placeholder="0.00" min="1" required class="modal-form-input">
+          <input type="number" id="newCreditAmount" class="modal-form-input" placeholder="0.00" min="1" step="0.01" required>
         </div>
 
         <div class="modal-form-group">
-          <label class="modal-form-label" for="newCreditNotes">Items / Description (Optional)</label>
-          <input type="text" id="newCreditNotes" placeholder="e.g. 2 Cans Tuna, 1 Rice" class="modal-form-input">
+          <label class="modal-form-label" for="newCreditNotes">Notes (Optional)</label>
+          <input type="text" id="newCreditNotes" class="modal-form-input" placeholder="e.g. Bigas, de lata">
         </div>
 
         <button type="submit" id="btnSaveCredit" class="modal-submit-btn">Save Credit Record</button>
@@ -488,7 +232,41 @@ a.sidebar-link[aria-current="page"] {
     </div>
   </div>
 
-  <script src="js/script.js?v=20.0" type="module"></script>
-  <script type="module" src="js/credit-ledger.js?v=20.0"></script>
+  <script src="js/script.js?v=28.0" type="module"></script>
+  <script type="module" src="js/credit-ledger.js?v=28.0"></script>
+  <script type="module" src="js/notification.js?v=28.0"></script>
+
+  <script>
+    const notifBtn = document.getElementById('notificationBtn');
+    const notifPanel = document.getElementById('notifPanel');
+    const notifCloseBtn = document.getElementById('closeNotifPanel');
+
+    function setNotifPanel(open) {
+      notifPanel.classList.toggle('open', open);
+      notifBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    if (notifBtn && notifPanel) {
+      notifBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setNotifPanel(!notifPanel.classList.contains('open'));
+      });
+
+      if (notifCloseBtn) {
+        notifCloseBtn.addEventListener('click', () => setNotifPanel(false));
+      }
+
+      document.addEventListener('click', (e) => {
+        if (notifPanel.classList.contains('open') && !notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
+          setNotifPanel(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setNotifPanel(false);
+      });
+    }
+  </script>
 </body>
 </html>
