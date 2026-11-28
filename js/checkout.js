@@ -30,6 +30,28 @@ let legacyReady = false;
 let pendingRemoteApply = false;
 let hadRemoteCart = false;
 
+const cashReceivedInput = document.getElementById("cashReceivedInput");
+const changeText = document.getElementById("changeText");
+const cashPaymentBox = document.getElementById("cashPaymentBox");
+
+function cartTotal() {
+  return cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+}
+
+function updateChange() {
+  if (!changeText) return;
+
+  const received = Number(cashReceivedInput ? cashReceivedInput.value : 0);
+  const change = received - cartTotal();
+
+  changeText.innerText = `₱${(change > 0 ? change : 0).toFixed(2)}`;
+  changeText.style.color = received > 0 && change < 0 ? "#d1544a" : "";
+}
+
+if (cashReceivedInput) {
+  cashReceivedInput.addEventListener("input", updateChange);
+}
+
 checkAuth(async (user) => {
   currentUserId = user.uid;
 
@@ -384,6 +406,7 @@ function renderCart() {
     cartContainer.innerHTML = `<p style="text-align:center; color:#9aa9a0; font-size:13px; margin: 20px 0;">Cart is empty</p>`;
     if (subtotalText) subtotalText.innerText = "₱0.00";
     if (totalText) totalText.innerText = "₱0.00";
+    updateChange();
     return;
   }
 
@@ -443,6 +466,8 @@ function renderCart() {
       renderCart();
     });
   });
+
+  updateChange();
 }
 
 const payCashBtn = document.getElementById("payCashBtn");
@@ -455,6 +480,8 @@ if (payCashBtn && payCreditBtn) {
     payCashBtn.classList.add("active");
     payCreditBtn.classList.remove("active");
     if (creditCustomerDiv) creditCustomerDiv.style.display = "none";
+    if (cashPaymentBox) cashPaymentBox.style.display = "block";
+    updateChange();
   });
 
   payCreditBtn.addEventListener("click", () => {
@@ -462,6 +489,7 @@ if (payCashBtn && payCreditBtn) {
     payCreditBtn.classList.add("active");
     payCashBtn.classList.remove("active");
     if (creditCustomerDiv) creditCustomerDiv.style.display = "block";
+    if (cashPaymentBox) cashPaymentBox.style.display = "none";
   });
 }
 
@@ -481,6 +509,14 @@ if (completeSaleBtn) {
       alert("Hindi maaaring i-checkout ang ₱0.00 na order.");
       return;
     }
+
+    const amountReceived = Number(cashReceivedInput ? cashReceivedInput.value : 0);
+    if (paymentMethod === "Cash" && amountReceived < totalAmount) {
+      alert("Kulang ang bayad. Pakitingnan ang Amount Received.");
+      if (cashReceivedInput) cashReceivedInput.focus();
+      return;
+    }
+    const changeGiven = paymentMethod === "Cash" ? amountReceived - totalAmount : 0;
 
     const customerInput = document.getElementById("customerNameInput");
     let customerName = customerInput ? customerInput.value.trim() : "";
@@ -518,6 +554,8 @@ if (completeSaleBtn) {
         userId: currentUserId,
         items: sanitizedItems,
         totalAmount: totalAmount,
+        amountReceived: paymentMethod === "Cash" ? amountReceived : totalAmount,
+        changeGiven: changeGiven,
         paymentMethod: paymentMethod,
         customerName: finalCustomer,
         createdAtMs: Date.now(),
@@ -565,6 +603,8 @@ if (completeSaleBtn) {
           ...(validItems[idx].skipInventory ? { skipInventory: true } : {})
         })),
         totalAmount: totalAmount,
+        amountReceived: paymentMethod === "Cash" ? amountReceived : totalAmount,
+        changeGiven: changeGiven,
         paymentMethod: paymentMethod === "Credit" ? "Credit / Utang" : "Cash",
         customerName: finalCustomer,
         userId: currentUserId,
@@ -583,9 +623,14 @@ if (completeSaleBtn) {
         console.warn("Hindi nabura ang shared cart:", e);
       }
 
-      alert("Sale completed successfully!");
+      alert(
+        paymentMethod === "Cash"
+          ? `Sale completed successfully!\nSukli: ₱${changeGiven.toFixed(2)}`
+          : "Sale completed successfully!"
+      );
       cart = [];
       if (customerInput) customerInput.value = "";
+      if (cashReceivedInput) cashReceivedInput.value = "";
       renderCart();
 
     } catch (err) {
@@ -602,6 +647,7 @@ const clearCartBtn = document.getElementById("clearCartBtn");
 if (clearCartBtn) {
   clearCartBtn.addEventListener("click", async () => {
     cart = [];
+    if (cashReceivedInput) cashReceivedInput.value = "";
     renderCart();
     try {
       await deleteDoc(cartDocRef());

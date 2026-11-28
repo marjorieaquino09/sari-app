@@ -1,5 +1,6 @@
 import { db, auth } from "./firebase-config.js";
 import { checkAuth, logoutUser } from "./auth.js";
+import { fetchSales } from "./sales-source.js";
 import {
   collection,
   query,
@@ -226,58 +227,9 @@ function renderDebtorsList(creditValueEl, records) {
   `;
 }
 
-async function fetchAllSales() {
-  const safeDocs = (promise) =>
-    promise.then((s) => s.docs).catch((e) => {
-      console.error("Sales fetch error:", e);
-      return [];
-    });
-
-  const [rootDocs, orderDocs, legacyDocs] = await Promise.all([
-    safeDocs(
-      getDocs(
-        query(
-          collection(db, "transactions"),
-          where("userId", "==", currentUserId)
-        )
-      )
-    ),
-
-    safeDocs(
-      getDocs(
-        query(
-          collection(db, "orders"),
-          where("userId", "==", currentUserId)
-        )
-      )
-    ),
-
-    safeDocs(
-      getDocs(
-        collection(db, "users", currentUserId, "transactions")
-      )
-    )
-  ]);
-
-  const sales = [];
-
-  legacyDocs.forEach((d) => sales.push(d.data()));
-  rootDocs.forEach((d) => sales.push(d.data()));
-
-  orderDocs.forEach((d) => {
-    const data = d.data();
-
-    if (data.source === "web_app") return;
-
-    sales.push(data);
-  });
-
-  return sales;
-}
-
 async function loadDashboardData() {
   try {
-    const sales = await fetchAllSales();
+    const sales = await fetchSales(currentUserId);
 
     let totalRevenue = 0;
     let totalTransactions = 0;
@@ -303,21 +255,6 @@ async function loadDashboardData() {
     const productSalesMap = {};
 
     sales.forEach((data) => {
-      // IMPORTANT:
-      // Hindi bagong sale ang credit payment.
-      // Existing credit record lang ang binabayaran nito.
-      const transactionType = String(data.type || "")
-        .trim()
-        .toLowerCase();
-
-      if (
-        transactionType === "credit_payment" ||
-        data.credit_id ||
-        data.creditId
-      ) {
-        return;
-      }
-
       const amount = Number(
         data.total_amount ||
         data.totalAmount ||
@@ -334,12 +271,11 @@ async function loadDashboardData() {
         "cash"
       ).toLowerCase();
 
-      if (
+      const isCreditSale =
         method.includes("credit") ||
-        method.includes("utang")
-      ) {
-        // Kinukuha ang outstanding credit sa credits collection.
-      } else {
+        method.includes("utang");
+
+      if (!isCreditSale) {
         cashCount++;
         cashAmount += amount;
       }
@@ -383,7 +319,6 @@ async function loadDashboardData() {
       }
     });
 
-    // CREDIT LEDGER DATA
     try {
       const credSnap = await getDocs(
         query(

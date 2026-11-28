@@ -1,10 +1,7 @@
 import { db } from "./firebase-config.js";
 import { checkAuth } from "./auth.js";
+import { listenSales, saleTime } from "./sales-source.js";
 import {
-  collection,
-  query,
-  where,
-  onSnapshot,
   doc,
   getDoc
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -39,18 +36,7 @@ function peso(n) {
 }
 
 function txnTime(txn) {
-  if (txn.createdAt && typeof txn.createdAt.toMillis === "function") {
-    return txn.createdAt.toMillis();
-  }
-  if (txn.createdAtMs) return Number(txn.createdAtMs);
-  if (txn.timestamp && typeof txn.timestamp.toMillis === "function") {
-    return txn.timestamp.toMillis();
-  }
-  if (txn.date) {
-    const parsed = Date.parse(txn.date);
-    if (!Number.isNaN(parsed)) return parsed;
-  }
-  return Date.now();
+  return saleTime(txn);
 }
 
 function displayCustomer(txn) {
@@ -59,7 +45,7 @@ function displayCustomer(txn) {
 }
 
 function isCredit(txn) {
-  const m = String(txn.paymentMethod || txn.payment || "").toLowerCase();
+  const m = String(txn.paymentMethod || txn.payment_method || txn.payment || "").toLowerCase();
   return m.includes("credit") || m.includes("utang");
 }
 
@@ -159,17 +145,10 @@ function render() {
 }
 
 function loadTransactions() {
-  onSnapshot(
-    query(collection(db, "transactions"), where("userId", "==", currentUserId)),
-    (snapshot) => {
-      const rows = [];
-      snapshot.forEach((d) => {
-        const data = d.data();
-        const items = getTxnItems({ ...data });
-        const amount = Number(data.totalAmount || 0);
-        if (items.length === 0 && amount <= 0) return;
-        rows.push({ id: d.id, ...data });
-      });
+  listenSales(
+    currentUserId,
+    (sales) => {
+      const rows = [...sales];
 
       rows.sort((a, b) => txnTime(b) - txnTime(a));
       rows.forEach((t, i) => {

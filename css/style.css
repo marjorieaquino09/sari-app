@@ -1,3 +1,38 @@
+:root {
+    --sidebar-bg: #102a24;
+    --sidebar-active: rgba(255, 255, 255, 0.18);
+    --sidebar-hover: rgba(255, 255, 255, 0.08);
+    --sidebar-text: #ffffff;
+    --sidebar-icon-bg: rgba(0, 0, 0, 0.18);
+    --app-bg: #164a41;
+}
+
+html[data-theme="nordic"],
+body[data-theme="nordic"],
+body.theme-nordic,
+body.nordic {
+    --sidebar-bg: #222c35;
+    --sidebar-active: rgba(255, 255, 255, 0.16);
+    --sidebar-hover: rgba(255, 255, 255, 0.07);
+    --sidebar-text: #e5e9f0;
+    --sidebar-icon-bg: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="emerald-gold"],
+html[data-theme="emerald_gold"],
+html[data-theme="emeraldgold"],
+body[data-theme="emerald-gold"],
+body[data-theme="emerald_gold"],
+body[data-theme="emeraldgold"],
+body.theme-emerald-gold,
+body.emerald-gold {
+    --sidebar-bg: #0c3b2e;
+    --sidebar-active: rgba(212, 175, 55, 0.28);
+    --sidebar-hover: rgba(212, 175, 55, 0.12);
+    --sidebar-text: #fff6d6;
+    --sidebar-icon-bg: rgba(212, 175, 55, 0.2);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -440,12 +475,12 @@ aside.sidebar,
     min-width: 245px !important;
     max-width: 245px !important;
     flex: 0 0 245px !important;
-    background-color: #102a24 !important;
-    background: #102a24 !important;
+    background-color: var(--sidebar-bg) !important;
+    background: var(--sidebar-bg) !important;
     display: flex !important;
     flex-direction: column !important;
     padding: 20px 14px !important;
-    color: #ffffff !important;
+    color: var(--sidebar-text) !important;
     margin: 0 !important;
     border: none !important;
     box-sizing: border-box !important;
@@ -460,32 +495,39 @@ aside.sidebar,
 }
 
 .sidebar-top {
-    padding: 10px 14px;
+    padding: 10px 14px 18px;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sidebar-spacer {
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    margin-bottom: 12px;
 }
 
 .sidebar-logo {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     text-decoration: none;
-    color: #ffffff;
-    font-size: 1.4rem;
+    color: var(--sidebar-text);
+    font-size: 1.85rem;
     font-weight: 800;
     letter-spacing: -0.5px;
 }
 
 .sidebar-logo-img {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
     object-fit: cover;
     flex-shrink: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     transition: transform 0.2s ease;
 }
-
 .sidebar-logo:hover .sidebar-logo-img {
     transform: scale(1.05);
 }
@@ -501,7 +543,7 @@ aside.sidebar,
     align-items: center;
     gap: 12px;
     padding: 11px 14px;
-    color: #ffffff;
+    color: var(--sidebar-text);
     text-decoration: none;
     border-radius: 12px;
     border: none;
@@ -512,19 +554,19 @@ aside.sidebar,
 }
 
 .sidebar-link:hover {
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--sidebar-hover);
 }
 
 .sidebar-icon {
     width: 30px;
     height: 30px;
-    background-color: rgba(0, 0, 0, 0.18);
+    background-color: var(--sidebar-icon-bg);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.9rem;
-    color: #ffffff;
+    color: var(--sidebar-text);
     flex-shrink: 0;
 }
 
@@ -554,7 +596,7 @@ aside.sidebar,
 .sidebar-logout .sidebar-icon {
     width: 30px;
     height: 30px;
-    background-color: rgba(0, 0, 0, 0.18);
+    background-color: var(--sidebar-icon-bg);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -569,8 +611,8 @@ aside.sidebar,
 .sidebar-nav .sidebar-link.active,
 .sidebar-link.active,
 a.sidebar-link[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
+    background: var(--sidebar-active) !important;
+    color: var(--sidebar-text) !important;
     font-weight: 700 !important;
     border-radius: 12px !important;
 }
@@ -580,7 +622,7 @@ a.sidebar-link[aria-current="page"] {
 .sidebar-link.active .sidebar-icon,
 a.sidebar-link[aria-current="page"] .sidebar-icon {
     background-color: rgba(255, 255, 255, 0.25) !important;
-    color: #ffffff !important;
+    color: var(--sidebar-text) !important;
 }
 
 .main-content {
@@ -751,19 +793,17 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
     transform: scale(1.05);
 }
 
-/* ===== SEARCH ROW (sticky, bigger, nicer) ===== */
 .search-row {
     display: block;
     position: sticky;
-    top: 70px;                      /* dikit sa ilalim ng topbar */
-    z-index: 40;                    /* mas mababa sa topbar (50) */
-    width: auto;                    /* buong lapad, para walang nakikitang "hati" ng green */
-    margin: 0 -20px 6px;            /* abot sa magkabilang gilid ng main-content */
+    top: 70px;
+    z-index: 40;
+    width: auto;
+    margin: 0 -20px 6px;
     padding: 8px 20px 14px;
-    background: #164a41;            /* solid green sa likod ng pill, para hindi na nag-ooverlap ang white cards */
+    background: #164a41;
 }
 
-/* malambot na fade sa ilalim para hindi biglang putol ang mga product */
 .search-row::after {
     content: "";
     position: absolute;
@@ -1476,7 +1516,7 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
     gap: 10px;
     position: sticky;
     top: 74px;
-    z-index: 45;                    /* mas mataas sa search row (40) para hindi matakpan */
+    z-index: 45;
     min-width: 0;
 }
 
@@ -1734,9 +1774,9 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
     height: fit-content;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
     position: sticky;
-    top: 150px;                         /* nasa ilalim ng topbar at search bar */
+    top: 150px;
     z-index: 45;
-    max-height: calc(100vh - 170px);    /* kung maliit ang screen, mag-s-scroll sa loob ng card */
+    max-height: calc(100vh - 170px);
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -2613,7 +2653,7 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
         max-height: 0 !important;
         padding: 0 14px !important;
         border-radius: 20px !important;
-        background: #102a24 !important;
+        background: var(--sidebar-bg) !important;
         box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
         border: 1px solid rgba(255, 255, 255, 0.16) !important;
         overflow: hidden !important;
@@ -2664,7 +2704,7 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
     aside.sidebar .sidebar-icon {
         width: 30px !important;
         height: 30px !important;
-        background-color: rgba(0, 0, 0, 0.22) !important;
+        background-color: var(--sidebar-icon-bg) !important;
     }
 
     .sidebar-spacer {
@@ -2702,7 +2742,6 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
         max-width: 100%;
     }
 
-    /* Search row sa mobile: hindi sticky */
     .search-row {
         position: static;
         width: 100%;
@@ -2777,4 +2816,15 @@ a.sidebar-link[aria-current="page"] .sidebar-icon {
         justify-content: space-between;
         padding: 12px 16px !important;
     }
+}
+
+html body.app-page,
+html body.app-page .app-shell,
+html body.app-page .main-content {
+    background: #164a41 !important;
+    background-color: #164a41 !important;
+}
+
+html body.app-page .topbar-row {
+    background-color: #164a41 !important;
 }

@@ -189,6 +189,15 @@
             <button class="pos-payment-btn" type="button" id="payCreditBtn">Credit</button>
           </div>
 
+          <div id="cashPaymentBox" class="pos-credit-box">
+            <label for="cashReceivedInput" class="pos-credit-label">Amount Received</label>
+            <input type="number" id="cashReceivedInput" class="pos-credit-input" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            <div class="pos-summary-row" style="margin-top:8px;">
+              <span>Change</span>
+              <span id="changeText" style="font-weight:800;">₱0.00</span>
+            </div>
+          </div>
+
           <div id="creditCustomerDiv" class="pos-credit-box" style="display:none;">
             <label for="customerNameInput" class="pos-credit-label">Debtor / Customer Name</label>
             <input type="text" id="customerNameInput" placeholder="Enter customer name" class="pos-credit-input">
@@ -203,7 +212,7 @@
   </div>
 
   <script src="js/script.js?v=27.0" type="module"></script>
-  <script type="module" src="js/checkout.js?v=27.0"></script>
+  <script type="module" src="js/checkout.js?v=28.0"></script>
   <script type="module" src="js/notification.js?v=27.0"></script>
 
   <script>
